@@ -6,6 +6,14 @@
   <title>Meridian — Culture, Craft, Science &amp; Essays</title>
   <meta name="description" content="Meridian is an independent editorial magazine publishing thoughtful essays on culture, design, technology, science, and contemporary life." />
   <meta name="google-site-verification" content="ivWcEfMsAsGkznBOzGcK-3GhDUvUV6gNed7C_I5lzsQ" />
+  <meta name="theme-color" content="#fafaf7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meridian" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <style>
     :root {
       color-scheme: light;
@@ -1508,6 +1516,14 @@
           <span>Saved</span>
           <span id="bookmarkCount" class="count-badge is-zero">0</span>
         </button>
+        <button id="installAppBtn" class="icon-btn" type="button" aria-label="Install Meridian app" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="M7 10l5 5 5-5"></path>
+            <path d="M5 20h14"></path>
+          </svg>
+          <span>Install</span>
+        </button>
         <button id="jumpNewsletterBtn" class="btn-subscribe-sm" type="button">Subscribe</button>
       </div>
     </div>
@@ -2808,6 +2824,43 @@
          --------------------------------------------------------------- */
       renderHome();
       renderBookmarkBadge();
+
+      /* ---------------------------------------------------------------
+         PWA installation & offline service worker
+         --------------------------------------------------------------- */
+      const installAppBtn = document.getElementById("installAppBtn");
+      let deferredInstallPrompt = null;
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installAppBtn) installAppBtn.style.display = "inline-flex";
+      });
+
+      if (installAppBtn) {
+        installAppBtn.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          installAppBtn.style.display = "none";
+          if (outcome === "accepted") showToast("Installing Meridian…");
+        });
+      }
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (installAppBtn) installAppBtn.style.display = "none";
+        showToast("Meridian installed");
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
+            /* Service worker registration is unavailable in restricted contexts */
+          });
+        });
+      }
     })();
   </script>
 </body>
