@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian — Culture, Craft, Science &amp; Essays</title>
+  <meta name="description" content="Meridian is an independent editorial magazine publishing thoughtful essays on culture, design, technology, science, and contemporary life." />
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fafaf7;
+      --surface: #ffffff;
+      --surface-warm: #f2efe8;
+      --surface-subtle: #f6f4ef;
+      --ink: #16181a;
+      --ink-secondary: #4c5158;
+      --ink-muted: #6c727a;
+      --rule: #e3dfd6;
+      --rule-strong: #1c1f22;
+      --accent: #b84a2f;
+      --accent-hover: #9a3c25;
+      --accent-soft: #f6eae6;
+      --pine: #244c44;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --max-w: 1220px;
+      --reader-w: 690px;
+      --radius: 3px;
+      --shadow-float: 0 18px 48px rgba(22, 24, 26, 0.14);
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      --reader-font-size: 1.125rem;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 clamp(18px, 4vw, 36px);
+    }
+
+    /* Reading progress bar */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .reading-progress.is-active {
+      opacity: 1;
+    }
+
+    .reading-progress__fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 80ms linear;
+    }
+
+    /* Top utility bar */
+    .utility-bar {
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .utility-bar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .utility-bar__meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .utility-bar__dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--rule-strong);
+      opacity: 0.35;
+      flex-shrink: 0;
+    }
+
+    .utility-bar__actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-warm);
+      color: var(--ink);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .count-badge.is-zero {
+      display: none;
+    }
+
+    .btn-subscribe-sm {
+      height: 30px;
+      padding: 0 13px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .btn-subscribe-sm:hover {
+      background: var(--accent);
+    }
+
+    /* Masthead */
+    .masthead {
+      padding: clamp(22px, 3.6vw, 38px) 0 clamp(14px, 2.5vw, 24px);
+      text-align: center;
+    }
+
+    .masthead__brand {
+      display: inline-block;
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 6vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.98;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .masthead__tagline {
+      margin: 10px auto 0;
+      max-width: 480px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(0.95rem, 1.8vw, 1.05rem);
+      color: var(--ink-secondary);
+    }
+
+    /* Category navigation */
+    .category-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 247, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .category-nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 3vw, 32px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .category-nav__inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      position: relative;
+      padding: 13px 2px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: color var(--transition);
+    }
+
+    .cat-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform var(--transition);
+    }
+
+    .cat-btn:hover {
+      color: var(--ink);
+    }
+
+    .cat-btn.is-active {
+      color: var(--ink);
+    }
+
+    .cat-btn.is-active::after {
+      transform: scaleX(1);
+    }
+
+    /* Shared editorial elements */
+    .kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .byline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .byline-author {
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .sep-dot {
+      opacity: 0.45;
+    }
+
+    .bookmark-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      color: var(--ink-muted);
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .bookmark-btn:hover {
+      background: var(--surface-warm);
+      color: var(--ink);
+    }
+
+    .bookmark-btn.is-saved {
+      color: var(--accent);
+    }
+
+    .bookmark-btn.is-saved svg path {
+      fill: currentColor;
+    }
+
+    .bookmark-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .art-frame {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-warm);
+      border-radius: var(--radius);
+    }
+
+    .art-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-trigger:hover .art-frame svg {
+      transform: scale(1.028);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .section-subtitle {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Home view sections */
+    .home-view {
+      padding-bottom: 64px;
+    }
+
+    .home-view.is-hidden {
+      display: none;
+    }
+
+    /* Hero lead + Editors' picks */
+    .hero-band {
+      padding: clamp(28px, 4.5vw, 48px) 0 clamp(36px, 5vw, 56px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+      gap: clamp(28px, 4vw, 52px);
+      align-items: start;
+    }
+
+    .lead-story {
+      cursor: pointer;
+    }
+
+    .lead-story .art-frame {
+      aspect-ratio: 16 / 10;
+      margin-bottom: 20px;
+    }
+
+    .lead-story__headline {
+      margin: 10px 0 12px;
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.6vw, 2.95rem);
+      font-weight: 700;
+      line-height: 1.09;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      transition: color var(--transition);
+    }
+
+    .lead-story:hover .lead-story__headline {
+      color: var(--accent-hover);
+    }
+
+    .lead-story__deck {
+      margin: 0 0 18px;
+      max-width: 60ch;
+      font-size: 1.08rem;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+    }
+
+    .lead-story__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .read-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      transition: color var(--transition), gap var(--transition);
+    }
+
+    .lead-story:hover .read-link {
+      color: var(--accent);
+      gap: 10px;
+    }
+
+    /* Editors' picks sidebar */
+    .picks-panel {
+      border-left: 1px solid var(--rule);
+      padding-left: clamp(20px, 3vw, 36px);
+    }
+
+    .picks-heading {
+      margin: 0 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .picks-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .pick-item {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+    }
+
+    .pick-item:first-child {
+      padding-top: 6px;
+    }
+
+    .pick-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .pick-num {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--rule-strong);
+      opacity: 0.28;
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+
+    .pick-title {
+      margin: 6px 0 8px;
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      transition: color var(--transition);
+    }
+
+    .pick-item:hover .pick-title {
+      color: var(--accent-hover);
+    }
+
+    .pick-excerpt {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .issue-note {
+      margin-top: 26px;
+      padding: 18px 20px;
+      background: var(--surface-warm);
+      border-radius: var(--radius);
+    }
+
+    .issue-note__label {
+      margin: 0 0 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pine);
+    }
+
+    .issue-note__text {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 0.96rem;
+      line-height: 1.52;
+      color: var(--ink-secondary);
+    }
+
+    /* Filter banner */
+    .filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 32px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+
+    .filter-banner.is-visible {
+      display: flex;
+    }
+
+    .filter-banner__text {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+
+    .filter-banner__text strong {
+      color: var(--ink);
+    }
+
+    .filter-clear-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .filter-clear-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Stories grid */
+    .stories-section {
+      padding: clamp(36px, 5vw, 56px) 0;
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(24px, 3vw, 38px) clamp(20px, 2.5vw, 32px);
+    }
+
+    .story-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .story-card .art-frame {
+      aspect-ratio: 3 / 2;
+      margin-bottom: 14px;
+    }
+
+    .story-card__body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .story-card__meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .story-card__title {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      transition: color var(--transition);
+    }
+
+    .story-card:hover .story-card__title {
+      color: var(--accent-hover);
+    }
+
+    .story-card__excerpt {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      line-height: 1.54;
+      color: var(--ink-secondary);
+    }
+
+    .story-card__footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 48px 24px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 1.4rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      color: var(--ink-secondary);
+      font-size: 0.94rem;
+    }
+
+    /* Featured essay editorial band */
+    .essay-band {
+      background: var(--surface-warm);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: clamp(40px, 6vw, 68px) 0;
+      margin: 12px 0 clamp(36px, 5vw, 56px);
+    }
+
+    .essay-band__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(28px, 4.5vw, 56px);
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .essay-band__art .art-frame {
+      aspect-ratio: 4 / 3;
+      box-shadow: 0 14px 36px rgba(22, 24, 26, 0.08);
+    }
+
+    .essay-band__quote {
+      margin: 14px 0 18px;
+      font-family: var(--serif);
+      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      transition: color var(--transition);
+    }
+
+    .essay-band__grid:hover .essay-band__quote {
+      color: var(--accent-hover);
+    }
+
+    .essay-band__summary {
+      margin: 0 0 22px;
+      font-size: 1rem;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+    }
+
+    .essay-band__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: background var(--transition);
+    }
+
+    .essay-band__grid:hover .essay-band__btn {
+      background: var(--accent);
+    }
+
+    /* Newsletter section */
+    .newsletter-band {
+      padding: clamp(28px, 4.5vw, 44px) 0 16px;
+    }
+
+    .newsletter-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+      padding: clamp(28px, 4vw, 44px);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+
+    .newsletter-card__title {
+      margin: 8px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .newsletter-card__desc {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+      max-width: 48ch;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .newsletter-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--paper);
+      font-size: 0.92rem;
+      color: var(--ink);
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .newsletter-input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .newsletter-submit {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      transition: background var(--transition);
+    }
+
+    .newsletter-submit:hover {
+      background: var(--accent);
+    }
+
+    .newsletter-note {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .newsletter-note.is-success {
+      color: var(--pine);
+      font-weight: 600;
+    }
+
+    .newsletter-note.is-error {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--rule-strong);
+      background: var(--paper);
+      padding: 40px 0 36px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.7fr));
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .footer-brand {
+      font-family: var(--serif);
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+
+    .footer-desc {
+      margin: 0;
+      max-width: 40ch;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links button,
+    .footer-links a {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      text-align: left;
+      transition: color var(--transition);
+    }
+
+    .footer-links button:hover,
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 20px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Full-page Article Reader View */
+    .reader-view {
+      display: none;
+      padding-bottom: 72px;
+      background: var(--paper);
+      animation: readerFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reader-view.is-active {
+      display: block;
+    }
+
+    @keyframes readerFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reader-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(250, 250, 247, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .reader-topbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 54px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 6px 8px 6px 0;
+      transition: color var(--transition);
+    }
+
+    .back-btn:hover {
+      color: var(--accent);
+    }
+
+    .reader-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .font-toggle {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .font-toggle button {
+      width: 32px;
+      height: 30px;
+      font-family: var(--serif);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .font-toggle button:hover {
+      background: var(--surface-warm);
+      color: var(--ink);
+    }
+
+    .font-toggle button + button {
+      border-left: 1px solid var(--rule);
+    }
+
+    .article-header {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: clamp(32px, 5vw, 56px) 0 28px;
+      text-align: center;
+    }
+
+    .article-title {
+      margin: 14px 0 16px;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.6vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.09;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .article-deck {
+      margin: 0 auto 22px;
+      max-width: 58ch;
+      font-family: var(--serif);
+      font-size: clamp(1.08rem, 2vw, 1.24rem);
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .article-byline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .article-hero {
+      max-width: 960px;
+      margin: 0 auto clamp(28px, 4vw, 44px);
+    }
+
+    .article-hero .art-frame {
+      aspect-ratio: 16 / 9;
+    }
+
+    .article-caption {
+      margin: 10px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      text-align: right;
+    }
+
+    .article-prose {
+      max-width: var(--reader-w);
+      margin: 0 auto;
+      font-family: var(--serif);
+      font-size: var(--reader-font-size);
+      line-height: 1.76;
+      color: #212428;
+    }
+
+    .article-prose p {
+      margin: 0 0 1.45em;
+    }
+
+    .article-prose p.lead-para::first-letter {
+      float: left;
+      font-size: 3.7em;
+      line-height: 0.82;
+      font-weight: 700;
+      margin: 0.08em 0.14em 0 0;
+      color: var(--accent);
+    }
+
+    .article-prose h2 {
+      margin: 2em 0 0.65em;
+      font-family: var(--serif);
+      font-size: 1.55em;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .article-pullquote {
+      margin: 2em -24px;
+      padding: 20px 28px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-subtle);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.26em;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    .article-tags {
+      max-width: var(--reader-w);
+      margin: 40px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      padding: 5px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      transition: border-color var(--transition), color var(--transition);
+    }
+
+    .tag-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .author-bio {
+      max-width: var(--reader-w);
+      margin: 32px auto 0;
+      padding: 22px 24px;
+      background: var(--surface-warm);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .author-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.03em;
+    }
+
+    .author-bio__name {
+      margin: 0 0 3px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .author-bio__text {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .related-section {
+      max-width: var(--max-w);
+      margin: 56px auto 0;
+      padding-top: 32px;
+      border-top: 1px solid var(--rule-strong);
+    }
+
+    /* Overlay & Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(22, 24, 26, 0.42);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms ease, visibility 220ms ease;
+    }
+
+    .backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .search-modal {
+      position: fixed;
+      top: 10vh;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      width: min(640px, calc(100vw - 28px));
+      max-height: 76vh;
+      z-index: 70;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms ease;
+    }
+
+    .search-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    .search-modal__bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .search-modal__input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-modal__results {
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .search-result {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--rule);
+      transition: background var(--transition);
+    }
+
+    .search-result:last-child {
+      border-bottom: none;
+    }
+
+    .search-result:hover {
+      background: var(--surface-subtle);
+    }
+
+    .search-result__title {
+      margin: 3px 0 4px;
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .search-result__meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .search-empty {
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* Bookmarks slide-over drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(400px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--rule);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .drawer__title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .drawer__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 22px;
+    }
+
+    .saved-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .saved-item__click {
+      text-align: left;
+    }
+
+    .saved-item__title {
+      margin: 4px 0 6px;
+      font-family: var(--serif);
+      font-size: 1.06rem;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+
+    .saved-item__click:hover .saved-item__title {
+      color: var(--accent-hover);
+    }
+
+    .drawer__empty {
+      padding: 40px 12px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .drawer__footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 90;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .picks-panel {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-top: 28px;
+      }
+
+      .stories-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .essay-band__grid,
+      .newsletter-card,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .utility-bar__date,
+      .utility-bar__dot,
+      .btn-subscribe-sm {
+        display: none;
+      }
+
+      .category-nav__inner {
+        justify-content: flex-start;
+      }
+
+      .stories-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .newsletter-form {
+        flex-direction: column;
+      }
+
+      .article-pullquote {
+        margin: 1.6em 0;
+        padding: 16px 18px;
+      }
+
+      .author-bio {
+        grid-template-columns: 1fr;
+      }
+
+      .reader-label-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Reading Progress Bar (Reader View) -->
+  <div id="readingProgress" class="reading-progress" aria-hidden="true">
+    <div id="readingProgressFill" class="reading-progress__fill"></div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <div class="utility-bar">
+    <div class="container utility-bar__inner">
+      <div class="utility-bar__meta">
+        <span>Issue 14 &middot; Winter 2026</span>
+        <span class="utility-bar__dot" aria-hidden="true"></span>
+        <span class="utility-bar__date">Thursday, December 31, 2026</span>
+      </div>
+      <div class="utility-bar__actions">
+        <button id="openSearchBtn" class="icon-btn" type="button" aria-label="Search articles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <span>Search</span>
+        </button>
+        <button id="openBookmarksBtn" class="icon-btn" type="button" aria-label="Open reading list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+          </svg>
+          <span>Saved</span>
+          <span id="bookmarkCount" class="count-badge is-zero">0</span>
+        </button>
+        <button id="jumpNewsletterBtn" class="btn-subscribe-sm" type="button">Subscribe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Masthead -->
+  <header class="masthead" role="banner">
+    <div class="container">
+      <a id="mastheadHome" class="masthead__brand" href="#top" aria-label="Meridian Home">Meridian</a>
+      <p class="masthead__tagline">Independent essays on culture, craft, science, and contemporary life.</p>
+    </div>
+  </header>
+
+  <!-- Sticky Category Navigation -->
+  <nav id="categoryNav" class="category-nav" aria-label="Sections">
+    <div class="container category-nav__inner" id="categoryButtons">
+      <button class="cat-btn is-active" type="button" data-category="All" aria-current="true">All</button>
+      <button class="cat-btn" type="button" data-category="Design">Design</button>
+      <button class="cat-btn" type="button" data-category="Culture">Culture</button>
+      <button class="cat-btn" type="button" data-category="Technology">Technology</button>
+      <button class="cat-btn" type="button" data-category="Science">Science</button>
+      <button class="cat-btn" type="button" data-category="Travel">Travel</button>
+      <button class="cat-btn" type="button" data-category="Essays">Essays</button>
+    </div>
+  </nav>
+
+  <!-- Home / Editorial Front Page -->
+  <main id="homeView" class="home-view">
+    <div class="container">
+      <!-- Lead Cover + Editors' Picks -->
+      <section id="heroBand" class="hero-band" aria-label="Cover story and editors' picks">
+        <div class="hero-grid">
+          <div id="leadStoryContainer"></div>
+          <aside class="picks-panel" aria-label="Editors' Picks">
+            <h2 class="picks-heading">Editors&rsquo; Picks</h2>
+            <ol id="picksList" class="picks-list"></ol>
+            <div class="issue-note">
+              <p class="issue-note__label">From the Editor</p>
+              <p class="issue-note__text">
+                This edition explores the spaces and routines that quietly anchor our attention—from daylight-first architecture to analog rituals and slower digital tools.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Active Filter Banner -->
+      <div id="filterBanner" class="filter-banner" role="status" aria-live="polite">
+        <span class="filter-banner__text" id="filterBannerText"></span>
+        <button id="clearFilterBtn" class="filter-clear-btn" type="button">View all stories</button>
+      </div>
+
+      <!-- Stories Grid -->
+      <section class="stories-section" aria-labelledby="latestHeading">
+        <div class="section-header">
+          <h2 id="latestHeading" class="section-title">Latest Dispatches</h2>
+          <span id="storyCountLabel" class="section-subtitle"></span>
+        </div>
+        <div id="storiesGrid" class="stories-grid"></div>
+      </section>
+    </div>
+
+    <!-- Full-Width Featured Essay Band -->
+    <section id="essayBand" class="essay-band" aria-label="Featured Essay">
+      <div class="container" id="featuredEssayContainer"></div>
+    </section>
+
+    <!-- Newsletter Band -->
+    <section id="newsletterSection" class="newsletter-band" aria-labelledby="newsletterHeading">
+      <div class="container">
+        <div class="newsletter-card">
+          <div>
+            <span class="kicker">The Sunday Letter</span>
+            <h2 id="newsletterHeading" class="newsletter-card__title">A calmer weekend read, once a week.</h2>
+            <p class="newsletter-card__desc">
+              Every Sunday morning, our editors send three essays, a visual dispatch, and links worth keeping. No algorithms, no clutter, unsubscribe anytime.
+            </p>
+          </div>
+          <div>
+            <form id="newsletterForm" class="newsletter-form" novalidate>
+              <label for="newsletterEmail" class="sr-only">Email address</label>
+              <input id="newsletterEmail" class="newsletter-input" type="email" placeholder="you@example.com" autocomplete="email" required />
+              <button class="newsletter-submit" type="submit">Join Free</button>
+            </form>
+            <p id="newsletterNote" class="newsletter-note">Demo template &mdash; subscription stays local in your browser.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Page Article Reader View -->
+  <article id="readerView" class="reader-view" aria-live="polite">
+    <div class="reader-topbar">
+      <div class="container reader-topbar__inner">
+        <button id="backToHomeBtn" class="back-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+          <span>Back to Meridian</span>
+        </button>
+        <div class="reader-controls">
+          <div class="font-toggle" role="group" aria-label="Adjust reading text size">
+            <button id="fontDecBtn" type="button" title="Smaller text" aria-label="Decrease text size">A&minus;</button>
+            <button id="fontIncBtn" type="button" title="Larger text" aria-label="Increase text size">A+</button>
+          </div>
+          <button id="readerBookmarkBtn" class="icon-btn" type="button" aria-label="Save article">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+            </svg>
+            <span id="readerBookmarkLabel" class="reader-label-text">Save</span>
+          </button>
+          <button id="shareArticleBtn" class="icon-btn" type="button" aria-label="Copy article link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"></path>
+              <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"></path>
+            </svg>
+            <span class="reader-label-text">Share</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="container" id="readerContent"></div>
+  </article>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-brand">Meridian</h3>
+          <p class="footer-desc">
+            A clean, modern editorial magazine template featuring sample long-form stories, instant search, saved reading lists, and responsive typography. Replace the <code>ARTICLES</code> array to publish your own work.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Sections</h4>
+          <ul class="footer-links">
+            <li><button type="button" data-footer-cat="Design">Design</button></li>
+            <li><button type="button" data-footer-cat="Culture">Culture</button></li>
+            <li><button type="button" data-footer-cat="Technology">Technology</button></li>
+            <li><button type="button" data-footer-cat="Science">Science</button></li>
+            <li><button type="button" data-footer-cat="Travel">Travel</button></li>
+            <li><button type="button" data-footer-cat="Essays">Essays</button></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Publication</h4>
+          <ul class="footer-links">
+            <li><button type="button" id="footerSearchBtn">Archive Search</button></li>
+            <li><button type="button" id="footerSavedBtn">Saved Reading List</button></li>
+            <li><button type="button" id="footerNewsletterBtn">Weekly Newsletter</button></li>
+            <li><button type="button" id="footerTopBtn">Back to Top</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Meridian Magazine &middot; Sample editorial content</span>
+        <span>Press <code>/</code> to search &middot; Standalone HTML/CSS/JS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Backdrop -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="search-modal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+    <h2 id="searchModalTitle" class="sr-only">Search Meridian Archive</h2>
+    <div class="search-modal__bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-muted); flex-shrink: 0;" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </svg>
+      <input id="searchInput" class="search-modal__input" type="search" placeholder="Search stories, authors, or topics&hellip;" autocomplete="off" />
+      <button id="closeSearchBtn" class="icon-btn" type="button" aria-label="Close search">Esc</button>
+    </div>
+    <div id="searchResults" class="search-modal__results"></div>
+  </div>
+
+  <!-- Saved Reading List Drawer -->
+  <aside id="bookmarksDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer__header">
+      <h2 id="drawerTitle" class="drawer__title">Reading List</h2>
+      <button id="closeBookmarksBtn" class="icon-btn" type="button" aria-label="Close reading list">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18"></path>
+          <path d="M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="bookmarksBody" class="drawer__body"></div>
+    <div class="drawer__footer">
+      <span id="drawerSummary">0 saved stories</span>
+      <button id="clearBookmarksBtn" class="filter-clear-btn" type="button" style="display:none;">Clear all</button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         Bespoke inline editorial illustrations (zero external assets)
+         Replace any artwork key with your own <img> URL later if desired.
+         --------------------------------------------------------------- */
+      const ARTWORKS = {
+        architecture: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist sunlit architectural courtyard illustration">
+            <defs>
+              <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e8e2d5"/>
+                <stop offset="100%" stop-color="#f5f1e8"/>
+              </linearGradient>
+              <linearGradient id="sun1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f4d8b5"/>
+                <stop offset="100%" stop-color="#e8b891"/>
+              </linearGradient>
+              <linearGradient id="wall1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dfd8ca"/>
+                <stop offset="100%" stop-color="#cbc2b2"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#sky1)"/>
+            <circle cx="620" cy="126" r="64" fill="url(#sun1)" opacity="0.88"/>
+            <polygon points="0,375 800,320 800,500 0,500" fill="#d3cbbd"/>
+            <rect x="86" y="108" width="440" height="312" fill="url(#wall1)"/>
+            <rect x="526" y="148" width="190" height="272" fill="#b9afa0"/>
+            <path d="M148 420 L148 258 A76 76 0 0 1 300 258 L300 420 Z" fill="#2c3e3a"/>
+            <path d="M196 420 L196 276 A52 52 0 0 1 300 276 L300 420 Z" fill="#1e2b28" opacity="0.55"/>
+            <path d="M352 420 L352 248 A62 62 0 0 1 476 248 L476 420 Z" fill="#f3ede1"/>
+            <path d="M386 420 L386 262 A45 45 0 0 1 476 262 L476 420 Z" fill="#d8a27c" opacity="0.38"/>
+            <polygon points="86,420 526,420 400,500 0,500" fill="#c0b6a5"/>
+            <polygon points="352,420 476,420 580,500 295,500" fill="#f4dfc2" opacity="0.72"/>
+            <rect x="526" y="148" width="12" height="272" fill="#a29787"/>
+            <rect x="572" y="196" width="54" height="78" fill="#8f4b37"/>
+            <rect x="572" y="196" width="22" height="78" fill="#6f3627"/>
+            <g transform="translate(652 346)">
+              <path d="M-24 74 L24 74 L18 28 L-18 28 Z" fill="#b84a2f"/>
+              <path d="M0 28 C-28 10 -34 -24 -8 -44 C4 -18 4 6 0 28 Z" fill="#3a5e54"/>
+              <path d="M0 28 C26 8 36 -20 14 -38 C2 -14 -2 6 0 28 Z" fill="#244c44"/>
+              <path d="M0 28 C-8 -8 -6 -38 2 -62 C12 -32 10 0 0 28 Z" fill="#4f7468"/>
+            </g>
+            <line x1="86" y1="108" x2="526" y2="108" stroke="#f7f4ed" stroke-width="4"/>
+            <rect x="130" y="146" width="84" height="6" fill="#ebe4d7"/>
+          </svg>
+        `,
+        analog: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist vinyl record and warm acoustic light illustration">
+            <defs>
+              <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f3ece0"/>
+                <stop offset="100%" stop-color="#e5d9c6"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="500" fill="url(#bg2)"/>
+            <rect x="110" y="64" width="580" height="372" rx="12" fill="#fcfaf5" stroke="#d5cbb8" stroke-width="2"/>
+            <rect x="110" y="346" width="580" height="90" rx="0" fill="#d9cbb7" opacity="0.45"/>
+            <circle cx="366" cy="250" r="146" fill="#1d2023"/>
+            <circle cx="366" cy="250" r="132" fill="none" stroke="#34383d" stroke-width="1.5"/>
+            <circle cx="366" cy="250" r="118" fill="none" stroke="#2c3035" stroke-width="1.2"/>
+            <circle cx="366" cy="250" r="104" fill="none" stroke="#3a3f45" stroke-width="1.4"/>
+            <circle cx="366" cy="250" r="90" fill="none" stroke="#2c3035" stroke-width="1.2"/>
+            <circle cx="366" cy="250" r="76" fill="none" stroke="#383d42" stroke-width="1.4"/>
+            <path d="M262 146 A146 146 0 0 1 470 146" fill="none" stroke="#ffffff" stroke-width="18" opacity="0.06"/>
+            <circle cx="366" cy="250" r="52" fill="#b84a2f"/>
+            <circle cx="366" cy="250" r="42" fill="none" stroke="#e9c4b6" stroke-width="1.5" opacity="0.55"/>
+            <circle cx="366" cy="250" r="9" fill="#f3ece0"/>
+            <circle cx="596" cy="138" r="36" fill="#ded6c7"/>
+            <circle cx="596" cy="138" r="16" fill="#24272a"/>
+            <line x1="596" y1="138" x2="508" y2="294" stroke="#24272a" stroke-width="9" stroke-linecap="round"/>
+            <line x1="596" y1="138" x2="508" y2="294" stroke="#7d8287" stroke-width="2" stroke-linecap="round"/>
+            <rect x="488" y="284" width="28" height="16" rx="3" transform="rotate(-30 502 292)" fill="#b84a2f"/>
+            <circle cx="606" cy="368" r="14" fill="#244c44"/>
+            <circle cx="642" cy="368" r="10" fill="#b84a2f"/>
+            <rect x="148" y="366" width="90" height="4" rx="2" fill="#9a9080"/>
+            <rect x="148" y="378" width="54" height="4" rx="2" fill="#b7ad9d"/>
+          </svg>
+        `,
+        cartography: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coastal topographic map and lighthouse illustration">
+            <rect width="800" height="500" fill="#dde5e3"/>
+            <path d="M0 320 C160 280 280 355 440 315 C590 278 685 245 800 265 L800 500 L0 500 Z" fill="#2d5a53"/>
+            <path d="M0 365 C190 328 320 398 510 358 C650 328 730 310 800 325 L800 500 L0 500 Z" fill="#22453f"/>
+            <path d="M0 422 C210 392 380 448 580 412 C690 392 750 385 800 394 L800 500 L0 500 Z" fill="#18342f"/>
+            <path d="M0 112 C180 142 320 62 520 105 C640 130 730 118 800 94" fill="none" stroke="#c3cfcb" stroke-width="2"/>
+            <path d="M0 162 C190 198 360 120 550 156 C670 178 740 166 800 142" fill="none" stroke="#c3cfcb" stroke-width="2"/>
+            <path d="M0 220 C210 248 390 182 570 210 C680 228 750 216 800 196" fill="none" stroke="#c3cfcb" stroke-width="2"/>
+            <circle cx="210" cy="118" r="46" fill="#e9c89f"/>
+            <path d="M476 286 Q565 186 738 228 L800 264 L800 302 Q615 316 476 286 Z" fill="#d9cbb3"/>
+            <path d="M518 282 Q582 214 708 242 L746 278 Q604 294 518 282 Z" fill="#c4b296"/>
+            <rect x="614" y="138" width="28" height="94" fill="#faf7f0"/>
+            <rect x="614" y="168" width="28" height="22" fill="#b84a2f"/>
+            <polygon points="608,138 648,138 628,114" fill="#1f2524"/>
+            <polygon points="614,132 370,74 370,152" fill="#f7e4b6" opacity="0.34"/>
+            <circle cx="628" cy="133" r="5" fill="#f4b958"/>
+            <line x1="88" y1="398" x2="210" y2="398" stroke="#e4ebe9" stroke-width="2" opacity="0.45"/>
+            <line x1="252" y1="436" x2="396" y2="436" stroke="#e4ebe9" stroke-width="2" opacity="0.35"/>
+          </svg>
+        `,
+        slowweb: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Layered calm editorial windows receding into daylight">
+            <rect width="800" height="500" fill="#eef0ec"/>
+            <rect x="92" y="72" width="440" height="316" rx="6" fill="#d8dedb"/>
+            <rect x="150" y="110" width="460" height="320" rx="6" fill="#fafaf7" stroke="#c7ceca" stroke-width="2"/>
+            <rect x="150" y="110" width="460" height="34" rx="6" fill="#e6eae7"/>
+            <circle cx="174" cy="127" r="4.5" fill="#b84a2f"/>
+            <circle cx="190" cy="127" r="4.5" fill="#d5a662"/>
+            <circle cx="206" cy="127" r="4.5" fill="#244c44"/>
+            <rect x="192" y="182" width="210" height="16" rx="2" fill="#25292c"/>
+            <rect x="192" y="210" width="142" height="10" rx="2" fill="#8b9491"/>
+            <rect x="192" y="242" width="372" height="6" rx="2" fill="#d2d8d5"/>
+            <rect x="192" y="260" width="352" height="6" rx="2" fill="#d2d8d5"/>
+            <rect x="192" y="278" width="364" height="6" rx="2" fill="#d2d8d5"/>
+            <rect x="192" y="308" width="280" height="6" rx="2" fill="#e1e5e3"/>
+            <rect x="192" y="326" width="248" height="6" rx="2" fill="#e1e5e3"/>
+            <rect x="444" y="178" width="124" height="94" rx="3" fill="#e9c89f" opacity="0.65"/>
+            <circle cx="526" cy="212" r="24" fill="#b84a2f" opacity="0.88"/>
+            <rect x="524" y="158" width="184" height="232" rx="6" fill="#244c44"/>
+            <rect x="550" y="190" width="76" height="8" rx="2" fill="#dbe5e2" opacity="0.8"/>
+            <rect x="550" y="216" width="128" height="5" rx="2" fill="#a2b8b2" opacity="0.5"/>
+            <rect x="550" y="232" width="114" height="5" rx="2" fill="#a2b8b2" opacity="0.5"/>
+            <rect x="550" y="266" width="128" height="82" rx="3" fill="#193832"/>
+            <path d="M566 330 Q608 282 662 318" fill="none" stroke="#e9c89f" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `,
+        botanical: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pressed botanical archive illustration">
+            <rect width="800" height="500" fill="#f4efe5"/>
+            <rect x="64" y="42" width="672" height="416" fill="#fcfaf4" stroke="#d8cfc0" stroke-width="2"/>
+            <line x1="64" y1="398" x2="736" y2="398" stroke="#e6dfd2" stroke-width="1.5"/>
+            <line x1="164" y1="42" x2="164" y2="398" stroke="#ece6da" stroke-width="1.5"/>
+            <g transform="translate(410 388)">
+              <path d="M0 0 C-6 -96 -2 -198 18 -304" fill="none" stroke="#36594f" stroke-width="4" stroke-linecap="round"/>
+              <path d="M-2 -68 C-78 -86 -122 -136 -110 -174 C-60 -158 -18 -118 -2 -68 Z" fill="#4f7568"/>
+              <path d="M4 -128 C78 -144 128 -188 124 -226 C72 -214 26 -178 4 -128 Z" fill="#244c44"/>
+              <path d="M2 -188 C-62 -208 -96 -252 -84 -286 C-42 -270 -10 -234 2 -188 Z" fill="#6b8f82"/>
+              <path d="M10 -238 C64 -256 96 -288 92 -316 C52 -306 20 -276 10 -238 Z" fill="#b84a2f" opacity="0.88"/>
+              <path d="M16 -296 C-12 -324 -12 -356 20 -366 C42 -346 38 -314 16 -296 Z" fill="#3a6357"/>
+            </g>
+            <circle cx="114" cy="112" r="20" fill="#e5d5bc"/>
+            <line x1="94" y1="424" x2="262" y2="424" stroke="#9d9281" stroke-width="3"/>
+            <line x1="94" y1="436" x2="196" y2="436" stroke="#c3b9a8" stroke-width="2"/>
+            <text x="698" y="432" text-anchor="end" font-family="Georgia, serif" font-size="16" fill="#8b8170">FIG. IV</text>
+          </svg>
+        `,
+        silence: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Still water twilight reflection illustration">
+            <defs>
+              <linearGradient id="sky6" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dfe4ea"/>
+                <stop offset="55%" stop-color="#efe9e1"/>
+                <stop offset="100%" stop-color="#f7efe4"/>
+              </linearGradient>
+              <linearGradient id="water6" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d2dbe0"/>
+                <stop offset="100%" stop-color="#96a8b2"/>
+              </linearGradient>
+            </defs>
+            <rect width="800" height="300" fill="url(#sky6)"/>
+            <rect y="300" width="800" height="200" fill="url(#water6)"/>
+            <circle cx="400" cy="236" r="78" fill="#d97b54" opacity="0.86"/>
+            <circle cx="400" cy="236" r="118" fill="#d97b54" opacity="0.14"/>
+            <path d="M0 300 Q220 264 410 300 T800 300 Z" fill="#b7c2c8" opacity="0.55"/>
+            <line x1="0" y1="300" x2="800" y2="300" stroke="#ffffff" stroke-width="2" opacity="0.7"/>
+            <rect x="316" y="316" width="168" height="4" rx="2" fill="#e59a78" opacity="0.65"/>
+            <rect x="342" y="332" width="116" height="4" rx="2" fill="#e59a78" opacity="0.48"/>
+            <rect x="360" y="350" width="80" height="4" rx="2" fill="#e59a78" opacity="0.34"/>
+            <rect x="372" y="370" width="56" height="3" rx="1.5" fill="#e59a78" opacity="0.24"/>
+            <ellipse cx="400" cy="404" rx="164" ry="18" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.28"/>
+            <ellipse cx="400" cy="434" rx="236" ry="22" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.18"/>
+          </svg>
+        `,
+        duskcity: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract dusk skyline with warm illuminated windows">
+            <rect width="800" height="500" fill="#e6e1d8"/>
+            <rect x="0" y="388" width="800" height="112" fill="#2c3136"/>
+            <circle cx="196" cy="144" r="44" fill="#e9c89f"/>
+            <rect x="76" y="218" width="98" height="170" fill="#59626a"/>
+            <rect x="196" y="168" width="112" height="220" fill="#3a434a"/>
+            <rect x="328" y="112" width="142" height="276" fill="#252c32"/>
+            <rect x="492" y="192" width="108" height="196" fill="#465058"/>
+            <rect x="618" y="146" width="114" height="242" fill="#313940"/>
+            <g fill="#f0c784">
+              <rect x="352" y="142" width="18" height="24"/>
+              <rect x="386" y="142" width="18" height="24" opacity="0.35"/>
+              <rect x="420" y="142" width="18" height="24"/>
+              <rect x="352" y="186" width="18" height="24" opacity="0.3"/>
+              <rect x="386" y="186" width="18" height="24"/>
+              <rect x="420" y="186" width="18" height="24"/>
+              <rect x="352" y="230" width="18" height="24"/>
+              <rect x="420" y="230" width="18" height="24" opacity="0.5"/>
+              <rect x="220" y="202" width="16" height="22"/>
+              <rect x="252" y="202" width="16" height="22" opacity="0.45"/>
+              <rect x="220" y="246" width="16" height="22" opacity="0.35"/>
+              <rect x="252" y="246" width="16" height="22"/>
+              <rect x="642" y="182" width="18" height="22"/>
+              <rect x="680" y="182" width="18" height="22"/>
+              <rect x="642" y="226" width="18" height="22" opacity="0.4"/>
+              <rect x="680" y="226" width="18" height="22"/>
+              <rect x="520" y="224" width="18" height="20"/>
+              <rect x="556" y="264" width="18" height="20"/>
+            </g>
+            <line x1="0" y1="388" x2="800" y2="388" stroke="#b84a2f" stroke-width="4"/>
+            <rect x="350" y="408" width="92" height="5" rx="2" fill="#f0c784" opacity="0.28"/>
+            <rect x="636" y="422" width="76" height="4" rx="2" fill="#f0c784" opacity="0.22"/>
+          </svg>
+        `,
+        ceramics: `
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist ceramic vessels still life illustration">
+            <rect width="800" height="500" fill="#f3eee6"/>
+            <rect y="346" width="800" height="154" fill="#e1d8ca"/>
+            <ellipse cx="300" cy="364" rx="108" ry="18" fill="#cfc3b1"/>
+            <ellipse cx="478" cy="366" rx="88" ry="15" fill="#cfc3b1"/>
+            <ellipse cx="604" cy="368" rx="60" ry="11" fill="#cfc3b1"/>
+            <path d="M238 360 C216 292 222 212 268 176 L272 132 L328 132 L332 176 C378 212 384 292 362 360 Z" fill="#b84a2f"/>
+            <path d="M272 132 L300 132 L300 360 L238 360 C216 292 222 212 268 176 Z" fill="#a23d24" opacity="0.3"/>
+            <ellipse cx="300" cy="132" rx="28" ry="7" fill="#7c2f1b"/>
+            <path d="M416 364 C402 318 410 264 448 242 L448 220 L508 220 L508 242 C546 264 554 318 540 364 Z" fill="#f9f6f0" stroke="#d9d0c1" stroke-width="2"/>
+            <path d="M448 242 L478 242 L478 364 L416 364 C402 318 410 264 448 242 Z" fill="#ece5d8" opacity="0.65"/>
+            <ellipse cx="478" cy="220" rx="30" ry="6" fill="#cfc5b6"/>
+            <path d="M562 364 C554 328 564 298 586 290 L622 290 C644 298 654 328 646 364 Z" fill="#244c44"/>
+            <ellipse cx="604" cy="290" rx="18" ry="4" fill="#18352f"/>
+            <circle cx="152" cy="136" r="54" fill="#e6cfa9" opacity="0.5"/>
+          </svg>
+        `
+      };
+
+      /* ---------------------------------------------------------------
+         Sample editorial content
+         Edit this array to customize headlines, authors, and stories.
+         --------------------------------------------------------------- */
+      const ARTICLES = [
+        {
+          id: "quiet-architecture",
+          category: "Design",
+          title: "The Return of Quiet Architecture",
+          deck: "Across dense cities, a new generation of architects is trading spectacle for lime plaster, deep eaves, and rooms tuned to the movement of daylight.",
+          author: "Nadia Okafor",
+          authorRole: "Architecture Critic & Contributing Editor",
+          date: "Dec 28, 2026",
+          readTime: "7 min read",
+          art: "architecture",
+          caption: "Illustration: Sunlit courtyard geometry and deep-set arches.",
+          featured: true,
+          tags: ["Architecture", "Minimalism", "Urban Life", "Craft"],
+          body: [
+            { type: "p", lead: true, text: "Step into almost any memorable public room built before 1930 and you notice the same quality before you notice the ornament: the silence of the light. Rather than flooding every corner with uniform brightness, older builders treated shadow as a structural material." },
+            { type: "p", text: "For much of the past two decades, contemporary architecture chased visual velocity. Glass facades multiplied, cantilevers pushed farther over streets, and buildings were often designed to photograph well from a helicopter before they were tuned for the person standing inside on a humid Tuesday afternoon." },
+            { type: "h2", text: "Designing for temperature and time" },
+            { type: "p", text: "In studios from Lisbon to Lagos to Kyoto, a quieter ethos is gathering momentum. Thick masonry walls store nighttime coolness. Deep verandahs soften midday glare without relying solely on tinted glass. Lime plaster absorbs moisture and ages with a gentle patina that looks better in year ten than on opening day." },
+            { type: "quote", text: "A good room does not announce itself when you walk through the door. It simply lowers your pulse by five beats a minute." },
+            { type: "p", text: "Clients are driving the shift too. After years of open-plan offices and hyper-reflective apartments, people are asking for thresholds again: small entryways that buffer the street, reading alcoves tucked beneath timber beams, and courtyards where wind and rain can be heard directly." },
+            { type: "h2", text: "Repair as a creative act" },
+            { type: "p", text: "Equally striking is the renewed prestige of adaptive reuse. Turning a mid-century warehouse into a neighborhood library or reinforcing a modest family home for a warmer climate demands patience and careful observation. The result is rarely louder than its neighbors—and that, increasingly, is the entire point." }
+          ]
+        },
+        {
+          id: "analog-revival",
+          category: "Culture",
+          title: "Why We Still Reach for Physical Media",
+          deck: "In an era of infinite streams, the deliberate friction of vinyl sleeves, paperbacks, and printed journals is quietly winning people back.",
+          author: "Tomas Lindholm",
+          authorRole: "Culture Correspondent",
+          date: "Dec 24, 2026",
+          readTime: "6 min read",
+          art: "analog",
+          caption: "Illustration: Concentric grooves and the ritual of listening.",
+          pick: true,
+          tags: ["Culture", "Music", "Print", "Attention"],
+          body: [
+            { type: "p", lead: true, text: "Nobody puts on a record because it is convenient. You have to slide the sleeve from the shelf, hold the disc by its edges, brush away dust, and lower the needle carefully into the lead-in groove. Twenty minutes later, the room goes quiet and you have to get up to flip the side." },
+            { type: "p", text: "Yet that small sequence of constraints turns background noise into an event. When a whole album is free and frictionless, skipping becomes a reflex. When changing a track takes ten seconds of deliberate motion, you tend to listen all the way through to the song you didn't realize you needed." },
+            { type: "quote", text: "Friction is not always a design flaw. Sometimes it is the exact boundary that gives an experience its shape." },
+            { type: "p", text: "The same quiet shift is visible in independent bookstores and print magazines. Readers are not abandoning digital tools; they are partitioning their lives. Work and quick lookups stay on glass. Leisure, curiosity, and memory increasingly migrate back to objects that cannot notify you while you hold them." }
+          ]
+        },
+        {
+          id: "coastal-cartography",
+          category: "Travel",
+          title: "Walking the Atlantic Rim Without a Schedule",
+          deck: "Five days tracing weathered headlands, tidal footpaths, and harbor towns where ferries dictate the pace of conversation.",
+          author: "Elena Morales",
+          authorRole: "Senior Travel Writer",
+          date: "Dec 21, 2026",
+          readTime: "8 min read",
+          art: "cartography",
+          caption: "Illustration: Coastal contour lines along the western headland.",
+          pick: true,
+          tags: ["Travel", "Geography", "Slow Travel", "Walking"],
+          body: [
+            { type: "p", lead: true, text: "The best way to learn a coastline is to arrive with a folded paper map and no reservation for dinner. Along the outer headlands, weather rearranges itineraries faster than any app can recalculate them." },
+            { type: "p", text: "Morning starts damp and silver, with salt mist clinging to stone walls and gulls wheeling over empty slipways. By eleven, the clouds part just long enough to reveal the geometry of the bay below—granite ledges, ochre sandbars, and a whitewashed beacon marking the turn toward the next cove." },
+            { type: "h2", text: "Conversations at ferry speed" },
+            { type: "p", text: "When the only way across an inlet leaves twice a day, strangers inevitably talk. A retired boatbuilder sketches shortcuts around the muddy bend; two cyclists compare wind forecasts over tin mugs of tea. The destination matters less than the texture of the waiting." },
+            { type: "quote", text: "Maps show you where the road ends. Walking shows you how much happens just beyond the edge of the page." }
+          ]
+        },
+        {
+          id: "the-slow-web",
+          category: "Technology",
+          title: "Designing Software That Respects the Reader",
+          deck: "Small personal sites, plain HTML, and calm publishing tools are proving that the web still works best when it stays out of the way.",
+          author: "David Chen",
+          authorRole: "Technology Editor",
+          date: "Dec 18, 2026",
+          readTime: "5 min read",
+          art: "slowweb",
+          caption: "Illustration: Calm layered browser windows stripped of clutter.",
+          pick: true,
+          tags: ["Technology", "Web Design", "Publishing", "Software"],
+          body: [
+            { type: "p", lead: true, text: "Open an independent website written with care and you feel the difference immediately. The page loads before your finger lifts from the trackpad. Paragraphs sit comfortably at sixty-five characters per line. Nothing slides across the screen to ask for a rating before you have read the first sentence." },
+            { type: "p", text: "Simplicity is not nostalgia; it is engineering discipline. Choosing clear typography, semantic markup, and modest stylesheets ensures that an essay published today remains fast, legible, and resilient a decade from now—long after the latest framework hype has cycled past." },
+            { type: "quote", text: "Speed is a form of hospitality. A page that loads instantaneously tells the reader their time is valued." },
+            { type: "p", text: "As feeds grow noisier, readers are bookmarking individual publications again. They want direct relationships with editors, RSS feeds that never hide a post, and web pages that feel closer to a well-printed pamphlet than a slot machine." }
+          ]
+        },
+        {
+          id: "botanical-archives",
+          category: "Science",
+          title: "What Century-Old Herbaria Reveal Today",
+          deck: "Pressed leaves and handwritten margins from Victorian field notebooks are helping modern ecologists track subtle shifts in flowering seasons.",
+          author: "Dr. Amara Mensah",
+          authorRole: "Science Contributor",
+          date: "Dec 14, 2026",
+          readTime: "6 min read",
+          art: "botanical",
+          caption: "Illustration: Herbarium specimen sheet and catalog notes.",
+          tags: ["Science", "Botany", "Climate", "Archives"],
+          body: [
+            { type: "p", lead: true, text: "Tucked inside cedar cabinets in museums and university basements sit millions of flattened plants glued to cotton rag paper. Each sheet carries a date, a location, and a brief note penciled in by a collector who had no way of knowing how valuable that timestamp would become." },
+            { type: "p", text: "Today, digitization teams are photographing entire collections at high resolution. By comparing specimen flowering dates from 1890 with field surveys taken in the same valleys this spring, researchers can reconstruct ecological baselines across more than a century." },
+            { type: "h2", text: "Small notes, long horizons" },
+            { type: "p", text: "Sometimes the most useful clue sits in the margin: a remark about an unusually dry April, or a drawing of a pollinator perched beside the stem. Science advances on breakthroughs, yes, but it endures on patient record-keeping." }
+          ]
+        },
+        {
+          id: "notes-on-silence",
+          category: "Essays",
+          title: "A Short Field Guide to Doing Nothing",
+          deck: "Why unstructured hours are not wasted time, and how protecting a sliver of boredom restores sharper creative judgment.",
+          author: "Claire Bennett",
+          authorRole: "Essayist",
+          date: "Dec 10, 2026",
+          readTime: "7 min read",
+          art: "silence",
+          caption: "Illustration: Dusk light reflected across undisturbed water.",
+          essayFeature: true,
+          tags: ["Essays", "Creativity", "Philosophy", "Rest"],
+          body: [
+            { type: "p", lead: true, text: "Most good ideas arrive awkwardly—midway through washing dishes, waiting for a train, or staring out a window while the kettle climbs toward a boil. Almost none arrive during the forty-fifth minute of a densely booked productivity sprint." },
+            { type: "p", text: "We treat empty stretches of the afternoon like leaks in a schedule, quick to plug them with podcasts, messages, or endless scrolls. Yet the brain performs vital maintenance when it slips off task: stitching half-formed observations together, discarding trivial anxieties, and surfacing connections that deliberate effort tends to overlook." },
+            { type: "quote", text: "Rest is not the reward waiting after the real work finishes; it is part of the soil in which careful thinking takes root." },
+            { type: "p", text: "Start small. Leave your phone in another room during a twenty-minute walk. Drink your morning coffee before glancing at headlines. It feels mildly restless for the first five minutes—and then, unexpectedly, the room widens." }
+          ]
+        },
+        {
+          id: "city-lighting-dusk",
+          category: "Design",
+          title: "The Warmth Problem in Modern Cities",
+          deck: "How municipal lighting designers are swapping harsh blue-white streetlamps for gentler amber fixtures that respect night skies.",
+          author: "Henrik Solberg",
+          authorRole: "Urban Design Reporter",
+          date: "Dec 06, 2026",
+          readTime: "5 min read",
+          art: "duskcity",
+          caption: "Illustration: Dusk skyline illuminated by warm amber windows.",
+          tags: ["Design", "Cities", "Lighting", "Sustainability"],
+          body: [
+            { type: "p", lead: true, text: "Walk down two neighboring avenues after sunset and notice how quickly your mood shifts. Under crisp blue-white glare, every storefront feels exposed and hurried. Under shielded, warm-toned lamps, brickwork softens, faces look natural, and the street regains its evening calm." },
+            { type: "p", text: "Early LED retrofits prioritized efficiency above color quality, washing neighborhoods in sterile midday light at midnight. Now a growing wave of cities is specifying warmer color temperatures and downward-directed optics that keep sidewalks clearly lit without scattering haze into the sky above." },
+            { type: "p", text: "The payoff goes beyond aesthetics: migratory birds navigate more safely, residents sleep better behind thinner curtains, and the constellations quietly reappear above the rooftops." }
+          ]
+        },
+        {
+          id: "kitchen-rhythms",
+          category: "Culture",
+          title: "Objects That Outlast the Season",
+          deck: "Notes from a ceramicist's studio on weight, balance, and why the mugs we reach for every morning rarely look like display pieces.",
+          author: "Maya Patel",
+          authorRole: "Features Writer",
+          date: "Dec 02, 2026",
+          readTime: "6 min read",
+          art: "ceramics",
+          caption: "Illustration: Hand-thrown stoneware vessels resting in afternoon light.",
+          tags: ["Culture", "Craft", "Ceramics", "Everyday Objects"],
+          body: [
+            { type: "p", lead: true, text: "Open any kitchen cupboard and there is usually one mug everyone silently favors. Its glaze may be slightly uneven and its handle barely wide enough for three fingers, yet it balances effortlessly and cools tea to the exact temperature you prefer." },
+            { type: "p", text: "Utility leaves honest fingerprints. Well-made everyday objects improve through handling: wooden spoons deepen in tone, linen softens after a dozen washes, cast iron earns a satin sheen. Unlike gadgets engineered for yearly replacement, they invite continuity." },
+            { type: "quote", text: "Beauty lasts longest when it is tested against Tuesday morning, not just placed behind glass." },
+            { type: "p", text: "When choosing what to keep on a shelf, the simplest test is tactile: does it feel better in the hand after a year of ordinary use than it did the day you bought it?" }
+          ]
+        }
+      ];
+
+      /* ---------------------------------------------------------------
+         State & persistence
+         --------------------------------------------------------------- */
+      const STORAGE_KEY = "meridian_saved_articles_v1";
+      const FONT_STEPS = [1.0, 1.125, 1.25, 1.375];
+
+      const state = {
+        category: "All",
+        activeArticleId: null,
+        fontStepIndex: 1,
+        savedIds: loadSavedIds(),
+        toastTimer: null
+      };
+
+      function loadSavedIds() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.filter((id) => ARTICLES.some((a) => a.id === id)) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persistSavedIds() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedIds));
+        } catch {
+          /* Ignore storage limits in restricted sandboxes */
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         DOM references
+         --------------------------------------------------------------- */
+      const els = {
+        readingProgress: document.getElementById("readingProgress"),
+        readingProgressFill: document.getElementById("readingProgressFill"),
+        homeView: document.getElementById("homeView"),
+        heroBand: document.getElementById("heroBand"),
+        leadStoryContainer: document.getElementById("leadStoryContainer"),
+        picksList: document.getElementById("picksList"),
+        filterBanner: document.getElementById("filterBanner"),
+        filterBannerText: document.getElementById("filterBannerText"),
+        clearFilterBtn: document.getElementById("clearFilterBtn"),
+        latestHeading: document.getElementById("latestHeading"),
+        storyCountLabel: document.getElementById("storyCountLabel"),
+        storiesGrid: document.getElementById("storiesGrid"),
+        essayBand: document.getElementById("essayBand"),
+        featuredEssayContainer: document.getElementById("featuredEssayContainer"),
+        categoryButtons: document.getElementById("categoryButtons"),
+        readerView: document.getElementById("readerView"),
+        readerContent: document.getElementById("readerContent"),
+        readerBookmarkBtn: document.getElementById("readerBookmarkBtn"),
+        readerBookmarkLabel: document.getElementById("readerBookmarkLabel"),
+        shareArticleBtn: document.getElementById("shareArticleBtn"),
+        backToHomeBtn: document.getElementById("backToHomeBtn"),
+        fontDecBtn: document.getElementById("fontDecBtn"),
+        fontIncBtn: document.getElementById("fontIncBtn"),
+        bookmarkCount: document.getElementById("bookmarkCount"),
+        openBookmarksBtn: document.getElementById("openBookmarksBtn"),
+        closeBookmarksBtn: document.getElementById("closeBookmarksBtn"),
+        bookmarksDrawer: document.getElementById("bookmarksDrawer"),
+        bookmarksBody: document.getElementById("bookmarksBody"),
+        drawerSummary: document.getElementById("drawerSummary"),
+        clearBookmarksBtn: document.getElementById("clearBookmarksBtn"),
+        openSearchBtn: document.getElementById("openSearchBtn"),
+        closeSearchBtn: document.getElementById("closeSearchBtn"),
+        searchModal: document.getElementById("searchModal"),
+        searchInput: document.getElementById("searchInput"),
+        searchResults: document.getElementById("searchResults"),
+        backdrop: document.getElementById("backdrop"),
+        newsletterForm: document.getElementById("newsletterForm"),
+        newsletterEmail: document.getElementById("newsletterEmail"),
+        newsletterNote: document.getElementById("newsletterNote"),
+        toast: document.getElementById("toast")
+      };
+
+      /* ---------------------------------------------------------------
+         Utilities
+         --------------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getInitials(name) {
+        return name
+          .replace(/^Dr\.\s+/i, "")
+          .split(/\s+/)
+          .map((part) => part[0] || "")
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+      }
+
+      function isSaved(id) {
+        return state.savedIds.includes(id);
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("is-visible");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          els.toast.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      function bookmarkSvg() {
+        return `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"></path>
+          </svg>
+        `;
+      }
+
+      /* ---------------------------------------------------------------
+         Renderers
+         --------------------------------------------------------------- */
+      function renderLeadStory() {
+        const lead = ARTICLES.find((a) => a.featured) || ARTICLES[0];
+        const saved = isSaved(lead.id);
+        els.leadStoryContainer.innerHTML = `
+          <article class="lead-story story-trigger" data-article-id="${lead.id}" tabindex="0" role="link" aria-label="Read ${escapeHtml(lead.title)}">
+            <div class="art-frame">${ARTWORKS[lead.art] || ""}</div>
+            <span class="kicker">${escapeHtml(lead.category)}</span>
+            <h1 class="lead-story__headline">${escapeHtml(lead.title)}</h1>
+            <p class="lead-story__deck">${escapeHtml(lead.deck)}</p>
+            <div class="lead-story__footer">
+              <div class="byline-row">
+                <span class="byline-author">${escapeHtml(lead.author)}</span>
+                <span class="sep-dot">&middot;</span>
+                <span>${escapeHtml(lead.date)}</span>
+                <span class="sep-dot">&middot;</span>
+                <span>${escapeHtml(lead.readTime)}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button class="bookmark-btn ${saved ? "is-saved" : ""}" type="button" data-bookmark-id="${lead.id}" aria-label="${saved ? "Remove from reading list" : "Save to reading list"}" aria-pressed="${saved}">
+                  ${bookmarkSvg()}
+                </button>
+                <span class="read-link">Read Story <span aria-hidden="true">&rarr;</span></span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderEditorsPicks() {
+        const picks = ARTICLES.filter((a) => a.pick).slice(0, 3);
+        els.picksList.innerHTML = picks
+          .map(
+            (story, i) => `
+              <li class="pick-item story-trigger" data-article-id="${story.id}" tabindex="0" role="link" aria-label="Read ${escapeHtml(story.title)}">
+                <span class="pick-num">0${i + 1}</span>
+                <div>
+                  <span class="kicker">${escapeHtml(story.category)}</span>
+                  <h3 class="pick-title">${escapeHtml(story.title)}</h3>
+                  <p class="pick-excerpt">${escapeHtml(story.deck)}</p>
+                  <div class="byline-row">
+                    <span class="byline-author">${escapeHtml(story.author)}</span>
+                    <span class="sep-dot">&middot;</span>
+                    <span>${escapeHtml(story.readTime)}</span>
+                  </div>
+                </div>
+              </li>
+            `
+          )
+          .join("");
+      }
+
+      function createStoryCard(story) {
+        const saved = isSaved(story.id);
+        return `
+          <article class="story-card story-trigger" data-article-id="${story.id}" tabindex="0" role="link" aria-label="Read ${escapeHtml(story.title)}">
+            <div class="art-frame">${ARTWORKS[story.art] || ""}</div>
+            <div class="story-card__body">
+              <div class="story-card__meta-top">
+                <span class="kicker">${escapeHtml(story.category)}</span>
+                <button class="bookmark-btn ${saved ? "is-saved" : ""}" type="button" data-bookmark-id="${story.id}" aria-label="${saved ? "Remove from reading list" : "Save to reading list"}" aria-pressed="${saved}">
+                  ${bookmarkSvg()}
+                </button>
+              </div>
+              <h3 class="story-card__title">${escapeHtml(story.title)}</h3>
+              <p class="story-card__excerpt">${escapeHtml(story.deck)}</p>
+              <div class="story-card__footer byline-row">
+                <span class="byline-author">${escapeHtml(story.author)}</span>
+                <span class="sep-dot">&middot;</span>
+                <span>${escapeHtml(story.date)}</span>
+                <span class="sep-dot">&middot;</span>
+                <span>${escapeHtml(story.readTime)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderStoriesGrid() {
+        const isAll = state.category === "All";
+        const filtered = isAll
+          ? ARTICLES.filter((a) => !a.featured)
+          : ARTICLES.filter((a) => a.category === state.category);
+
+        els.heroBand.style.display = isAll ? "" : "none";
+        els.essayBand.style.display = isAll ? "" : "none";
+        els.latestHeading.textContent = isAll ? "Latest Dispatches" : `${state.category} Archive`;
+        els.storyCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}`;
+
+        if (isAll) {
+          els.filterBanner.classList.remove("is-visible");
+        } else {
+          els.filterBanner.classList.add("is-visible");
+          els.filterBannerText.innerHTML = `Showing <strong>${filtered.length}</strong> ${filtered.length === 1 ? "article" : "articles"} in <strong>${escapeHtml(state.category)}</strong>`;
+        }
+
+        if (filtered.length === 0) {
+          els.storiesGrid.innerHTML = `
+            <div class="empty-state">
+              <h3>No stories yet in ${escapeHtml(state.category)}</h3>
+              <p>Try exploring another section or view the full issue.</p>
+              <button class="essay-band__btn" type="button" data-reset-all="true">View All Stories</button>
+            </div>
+          `;
+          return;
+        }
+
+        els.storiesGrid.innerHTML = filtered.map(createStoryCard).join("");
+      }
+
+      function renderFeaturedEssay() {
+        const essay = ARTICLES.find((a) => a.essayFeature) || ARTICLES[ARTWORKS.silence ? 5 : 0];
+        if (!essay) return;
+        els.featuredEssayContainer.innerHTML = `
+          <div class="essay-band__grid story-trigger" data-article-id="${essay.id}" tabindex="0" role="link" aria-label="Read essay ${escapeHtml(essay.title)}">
+            <div class="essay-band__art">
+              <div class="art-frame">${ARTWORKS[essay.art] || ""}</div>
+            </div>
+            <div>
+              <span class="kicker">Featured Essay &middot; ${escapeHtml(essay.category)}</span>
+              <h2 class="essay-band__quote">&ldquo;${escapeHtml(essay.title)}&rdquo;</h2>
+              <p class="essay-band__summary">${escapeHtml(essay.deck)}</p>
+              <div class="byline-row" style="margin-bottom:22px;">
+                <span class="byline-author">${escapeHtml(essay.author)}</span>
+                <span class="sep-dot">&middot;</span>
+                <span>${escapeHtml(essay.date)}</span>
+                <span class="sep-dot">&middot;</span>
+                <span>${escapeHtml(essay.readTime)}</span>
+              </div>
+              <span class="essay-band__btn">Read the Essay <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHome() {
+        renderLeadStory();
+        renderEditorsPicks();
+        renderStoriesGrid();
+        renderFeaturedEssay();
+      }
+
+      function renderBookmarkBadge() {
+        const count = state.savedIds.length;
+        els.bookmarkCount.textContent = String(count);
+        els.bookmarkCount.classList.toggle("is-zero", count === 0);
+        els.drawerSummary.textContent = `${count} saved ${count === 1 ? "story" : "stories"}`;
+        els.clearBookmarksBtn.style.display = count > 0 ? "" : "none";
+      }
+
+      function renderBookmarksDrawer() {
+        renderBookmarkBadge();
+        const savedStories = state.savedIds
+          .map((id) => ARTICLES.find((a) => a.id === id))
+          .filter(Boolean);
+
+        if (savedStories.length === 0) {
+          els.bookmarksBody.innerHTML = `
+            <div class="drawer__empty">
+              <p style="font-family:var(--serif); font-size:1.12rem; color:var(--ink); margin:0 0 6px;">Your reading list is empty</p>
+              <p style="margin:0;">Tap the bookmark icon on any story to save it for later.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.bookmarksBody.innerHTML = savedStories
+          .map(
+            (story) => `
+              <div class="saved-item">
+                <button class="saved-item__click" type="button" data-open-saved="${story.id}">
+                  <span class="kicker">${escapeHtml(story.category)}</span>
+                  <div class="saved-item__title">${escapeHtml(story.title)}</div>
+                  <div class="byline-row">
+                    <span>${escapeHtml(story.author)}</span>
+                    <span class="sep-dot">&middot;</span>
+                    <span>${escapeHtml(story.readTime)}</span>
+                  </div>
+                </button>
+                <button class="icon-btn" type="button" data-remove-saved="${story.id}" aria-label="Remove ${escapeHtml(story.title)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6L6 18"></path>
+                    <path d="M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function updateReaderBookmarkUI() {
+        if (!state.activeArticleId) return;
+        const saved = isSaved(state.activeArticleId);
+        els.readerBookmarkBtn.classList.toggle("is-saved", saved);
+        els.readerBookmarkBtn.style.color = saved ? "var(--accent)" : "";
+        els.readerBookmarkLabel.textContent = saved ? "Saved" : "Save";
+        els.readerBookmarkBtn.setAttribute("aria-pressed", String(saved));
+        const svgPath = els.readerBookmarkBtn.querySelector("path");
+        if (svgPath) svgPath.setAttribute("fill", saved ? "currentColor" : "none");
+      }
+
+      function openArticle(id) {
+        const story = ARTICLES.find((a) => a.id === id);
+        if (!story) return;
+
+        closeOverlays();
+        state.activeArticleId = story.id;
+        els.homeView.classList.add("is-hidden");
+        els.readerView.classList.add("is-active");
+        els.readingProgress.classList.add("is-active");
+        document.title = `${story.title} — Meridian`;
+
+        const bodyHtml = story.body
+          .map((block) => {
+            if (block.type === "h2") return `<h2>${escapeHtml(block.text)}</h2>`;
+            if (block.type === "quote") return `<blockquote class="article-pullquote">&ldquo;${escapeHtml(block.text)}&rdquo;</blockquote>`;
+            return `<p class="${block.lead ? "lead-para" : ""}">${escapeHtml(block.text)}</p>`;
+          })
+          .join("");
+
+        const related = ARTICLES.filter((a) => a.id !== story.id)
+          .sort((a, b) => (b.category === story.category ? 1 : 0) - (a.category === story.category ? 1 : 0))
+          .slice(0, 3);
+
+        els.readerContent.innerHTML = `
+          <header class="article-header">
+            <span class="kicker">${escapeHtml(story.category)}</span>
+            <h1 class="article-title">${escapeHtml(story.title)}</h1>
+            <p class="article-deck">${escapeHtml(story.deck)}</p>
+            <div class="article-byline">
+              <span class="byline-author">${escapeHtml(story.author)}</span>
+              <span class="sep-dot">&middot;</span>
+              <span>${escapeHtml(story.date)}</span>
+              <span class="sep-dot">&middot;</span>
+              <span>${escapeHtml(story.readTime)}</span>
+            </div>
+          </header>
+
+          <figure class="article-hero">
+            <div class="art-frame">${ARTWORKS[story.art] || ""}</div>
+            <figcaption class="article-caption">${escapeHtml(story.caption)}</figcaption>
+          </figure>
+
+          <div class="article-prose" id="articleProse">
+            ${bodyHtml}
+          </div>
+
+          <div class="article-tags" aria-label="Topics">
+            ${story.tags.map((tag) => `<button class="tag-pill" type="button" data-search-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join("")}
+          </div>
+
+          <section class="author-bio" aria-label="About the author">
+            <div class="author-avatar" aria-hidden="true">${escapeHtml(getInitials(story.author))}</div>
+            <div>
+              <p class="author-bio__name">${escapeHtml(story.author)}</p>
+              <p class="author-bio__text">${escapeHtml(story.authorRole)} at Meridian, writing about the intersection of everyday spaces, craft, and contemporary life.</p>
+            </div>
+          </section>
+
+          <section class="related-section" aria-label="More to read">
+            <div class="section-header">
+              <h2 class="section-title">Continue Reading</h2>
+              <span class="section-subtitle">Selected from the current issue</span>
+            </div>
+            <div class="stories-grid">
+              ${related.map(createStoryCard).join("")}
+            </div>
+          </section>
+        `;
+
+        applyReaderFontSize();
+        updateReaderBookmarkUI();
+        window.scrollTo({ top: 0, behavior: "auto" });
+        updateReadingProgress();
+      }
+
+      function closeArticle() {
+        state.activeArticleId = null;
+        els.readerView.classList.remove("is-active");
+        els.homeView.classList.remove("is-hidden");
+        els.readingProgress.classList.remove("is-active");
+        els.readingProgressFill.style.width = "0%";
+        document.title = "Meridian — Culture, Craft, Science & Essays";
+        renderHome();
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function setCategory(category) {
+        state.category = category;
+        document.querySelectorAll(".cat-btn").forEach((btn) => {
+          const active = btn.dataset.category === category;
+          btn.classList.toggle("is-active", active);
+          if (active) btn.setAttribute("aria-current", "true");
+          else btn.removeAttribute("aria-current");
+        });
+
+        if (state.activeArticleId) {
+          closeArticle();
+        } else {
+          renderStoriesGrid();
+          if (category !== "All") {
+            const target = document.getElementById("filterBanner");
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+      }
+
+      function toggleBookmark(id) {
+        const story = ARTICLES.find((a) => a.id === id);
+        if (!story) return;
+        const idx = state.savedIds.indexOf(id);
+        if (idx >= 0) {
+          state.savedIds.splice(idx, 1);
+          showToast("Removed from reading list");
+        } else {
+          state.savedIds.unshift(id);
+          showToast("Saved to reading list");
+        }
+        persistSavedIds();
+        renderBookmarkBadge();
+        renderBookmarksDrawer();
+        updateReaderBookmarkUI();
+
+        document.querySelectorAll(`[data-bookmark-id="${id}"]`).forEach((btn) => {
+          const saved = isSaved(id);
+          btn.classList.toggle("is-saved", saved);
+          btn.setAttribute("aria-pressed", String(saved));
+          btn.setAttribute("aria-label", saved ? "Remove from reading list" : "Save to reading list");
+        });
+      }
+
+      function applyReaderFontSize() {
+        document.documentElement.style.setProperty("--reader-font-size", `${FONT_STEPS[state.fontStepIndex]}rem`);
+      }
+
+      function updateReadingProgress() {
+        if (!state.activeArticleId) return;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+        els.readingProgressFill.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      /* ---------------------------------------------------------------
+         Overlays (Search & Bookmarks Drawer)
+         --------------------------------------------------------------- */
+      function openSearch(initialQuery = "") {
+        closeOverlays();
+        els.backdrop.classList.add("is-open");
+        els.searchModal.classList.add("is-open");
+        document.body.classList.add("modal-open");
+        els.searchInput.value = initialQuery;
+        renderSearchResults(initialQuery);
+        setTimeout(() => els.searchInput.focus(), 40);
+      }
+
+      function openBookmarks() {
+        closeOverlays();
+        renderBookmarksDrawer();
+        els.backdrop.classList.add("is-open");
+        els.bookmarksDrawer.classList.add("is-open");
+        document.body.classList.add("modal-open");
+      }
+
+      function closeOverlays() {
+        els.backdrop.classList.remove("is-open");
+        els.searchModal.classList.remove("is-open");
+        els.bookmarksDrawer.classList.remove("is-open");
+        document.body.classList.remove("modal-open");
+      }
+
+      function renderSearchResults(query) {
+        const q = query.trim().toLowerCase();
+        const matches = q
+          ? ARTICLES.filter((a) => {
+              const haystack = [a.title, a.deck, a.author, a.category, ...a.tags].join(" ").toLowerCase();
+              return haystack.includes(q);
+            })
+          : ARTICLES.slice(0, 6);
+
+        if (matches.length === 0) {
+          els.searchResults.innerHTML = `<div class="search-empty">No stories matched &ldquo;${escapeHtml(query)}&rdquo;.</div>`;
+          return;
+        }
+
+        els.searchResults.innerHTML = matches
+          .map(
+            (story) => `
+              <button class="search-result" type="button" data-search-open="${story.id}">
+                <div>
+                  <span class="kicker">${escapeHtml(story.category)}</span>
+                  <div class="search-result__title">${escapeHtml(story.title)}</div>
+                  <div class="search-result__meta">${escapeHtml(story.author)} &middot; ${escapeHtml(story.readTime)}</div>
+                </div>
+                <span aria-hidden="true" style="color:var(--ink-muted); padding-top:16px;">&rarr;</span>
+              </button>
+            `
+          )
+          .join("");
+      }
+
+      /* ---------------------------------------------------------------
+         Event listeners
+         --------------------------------------------------------------- */
+      document.addEventListener("click", (e) => {
+        const bookmarkBtn = e.target.closest("[data-bookmark-id]");
+        if (bookmarkBtn) {
+          e.stopPropagation();
+          toggleBookmark(bookmarkBtn.dataset.bookmarkId);
+          return;
+        }
+
+        const openSaved = e.target.closest("[data-open-saved]");
+        if (openSaved) {
+          openArticle(openSaved.dataset.openSaved);
+          return;
+        }
+
+        const removeSaved = e.target.closest("[data-remove-saved]");
+        if (removeSaved) {
+          toggleBookmark(removeSaved.dataset.removeSaved);
+          return;
+        }
+
+        const searchOpen = e.target.closest("[data-search-open]");
+        if (searchOpen) {
+          openArticle(searchOpen.dataset.searchOpen);
+          return;
+        }
+
+        const searchTag = e.target.closest("[data-search-tag]");
+        if (searchTag) {
+          openSearch(searchTag.dataset.searchTag);
+          return;
+        }
+
+        const resetAll = e.target.closest("[data-reset-all]");
+        if (resetAll) {
+          setCategory("All");
+          return;
+        }
+
+        const footerCat = e.target.closest("[data-footer-cat]");
+        if (footerCat) {
+          setCategory(footerCat.dataset.footerCat);
+          return;
+        }
+
+        const storyTrigger = e.target.closest(".story-trigger");
+        if (storyTrigger && storyTrigger.dataset.articleId) {
+          openArticle(storyTrigger.dataset.articleId);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeOverlays();
+          return;
+        }
+        if (
+          e.key === "/" &&
+          !e.metaKey &&
+          !e.ctrlKey &&
+          document.activeElement.tagName !== "INPUT" &&
+          document.activeElement.tagName !== "TEXTAREA"
+        ) {
+          e.preventDefault();
+          openSearch();
+          return;
+        }
+        if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("story-trigger")) {
+          e.preventDefault();
+          openArticle(e.target.dataset.articleId);
+        }
+      });
+
+      els.categoryButtons.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-btn");
+        if (!btn) return;
+        setCategory(btn.dataset.category);
+      });
+
+      document.getElementById("mastheadHome").addEventListener("click", (e) => {
+        e.preventDefault();
+        setCategory("All");
+      });
+
+      els.clearFilterBtn.addEventListener("click", () => setCategory("All"));
+      els.backToHomeBtn.addEventListener("click", closeArticle);
+      els.readerBookmarkBtn.addEventListener("click", () => {
+        if (state.activeArticleId) toggleBookmark(state.activeArticleId);
+      });
+
+      els.shareArticleBtn.addEventListener("click", async () => {
+        const story = ARTICLES.find((a) => a.id === state.activeArticleId);
+        const text = story ? `${story.title} — Meridian` : document.title;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(`${text} (${window.location.href})`);
+            showToast("Link copied to clipboard");
+          } else {
+            showToast(`Ready to share: ${story ? story.title : "Meridian"}`);
+          }
+        } catch {
+          showToast("Article reference ready to share");
+        }
+      });
+
+      els.fontDecBtn.addEventListener("click", () => {
+        state.fontStepIndex = Math.max(0, state.fontStepIndex - 1);
+        applyReaderFontSize();
+      });
+
+      els.fontIncBtn.addEventListener("click", () => {
+        state.fontStepIndex = Math.min(FONT_STEPS.length - 1, state.fontStepIndex + 1);
+        applyReaderFontSize();
+      });
+
+      els.openSearchBtn.addEventListener("click", () => openSearch());
+      els.closeSearchBtn.addEventListener("click", closeOverlays);
+      els.searchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
+
+      els.openBookmarksBtn.addEventListener("click", openBookmarks);
+      els.closeBookmarksBtn.addEventListener("click", closeOverlays);
+      els.clearBookmarksBtn.addEventListener("click", () => {
+        state.savedIds = [];
+        persistSavedIds();
+        renderBookmarksDrawer();
+        renderHome();
+        updateReaderBookmarkUI();
+        showToast("Cleared reading list");
+      });
+
+      els.backdrop.addEventListener("click", closeOverlays);
+
+      document.getElementById("jumpNewsletterBtn").addEventListener("click", () => {
+        if (state.activeArticleId) closeArticle();
+        setTimeout(() => {
+          document.getElementById("newsletterSection").scrollIntoView({ behavior: "smooth" });
+          els.newsletterEmail.focus({ preventScroll: true });
+        }, 60);
+      });
+
+      document.getElementById("footerSearchBtn").addEventListener("click", () => openSearch());
+      document.getElementById("footerSavedBtn").addEventListener("click", openBookmarks);
+      document.getElementById("footerNewsletterBtn").addEventListener("click", () => {
+        if (state.activeArticleId) closeArticle();
+        setTimeout(() => {
+          document.getElementById("newsletterSection").scrollIntoView({ behavior: "smooth" });
+        }, 60);
+      });
+      document.getElementById("footerTopBtn").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      els.newsletterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = els.newsletterEmail.value.trim();
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        els.newsletterNote.classList.remove("is-success", "is-error");
+        if (!valid) {
+          els.newsletterNote.textContent = "Please enter a valid email address.";
+          els.newsletterNote.classList.add("is-error");
+          return;
+        }
+        els.newsletterNote.textContent = `Thanks — ${email} has been added to your local preview list.`;
+        els.newsletterNote.classList.add("is-success");
+        els.newsletterEmail.value = "";
+        showToast("Subscribed to The Sunday Letter");
+      });
+
+      window.addEventListener("scroll", updateReadingProgress, { passive: true });
+
+      /* ---------------------------------------------------------------
+         Boot
+         --------------------------------------------------------------- */
+      renderHome();
+      renderBookmarkBadge();
+    })();
+  </script>
+</body>
+</html>
