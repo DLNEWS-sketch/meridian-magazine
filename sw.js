@@ -1,4 +1,4 @@
-const CACHE_NAME = "meridian-magazine-v1";
+const CACHE_NAME = "meridian-magazine-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -6,7 +6,10 @@ const PRECACHE_URLS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./images/football-academy-hero.jpg",
+  "./images/football-coach-drills.jpg",
+  "./images/football-dusk-pitch.jpg"
 ];
 
 self.addEventListener("install", (event) => {

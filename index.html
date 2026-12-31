@@ -396,14 +396,16 @@
       border-radius: var(--radius);
     }
 
-    .art-frame svg {
+    .art-frame svg,
+    .art-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .story-trigger:hover .art-frame svg {
+    .story-trigger:hover .art-frame svg,
+    .story-trigger:hover .art-frame img {
       transform: scale(1.028);
     }
 
@@ -1143,6 +1145,24 @@
       color: var(--ink);
     }
 
+    .article-inline-figure {
+      margin: 2.2em -24px;
+    }
+
+    .article-inline-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--radius);
+      background: var(--surface-warm);
+    }
+
+    .article-inline-figure .article-caption {
+      font-family: var(--sans);
+      margin-top: 9px;
+      text-align: right;
+    }
+
     .article-tags {
       max-width: var(--reader-w);
       margin: 40px auto 0;
@@ -1477,6 +1497,10 @@
         padding: 16px 18px;
       }
 
+      .article-inline-figure {
+        margin: 1.7em 0;
+      }
+
       .author-bio {
         grid-template-columns: 1fr;
       }
@@ -1541,6 +1565,7 @@
   <nav id="categoryNav" class="category-nav" aria-label="Sections">
     <div class="container category-nav__inner" id="categoryButtons">
       <button class="cat-btn is-active" type="button" data-category="All" aria-current="true">All</button>
+      <button class="cat-btn" type="button" data-category="Sports">Sports</button>
       <button class="cat-btn" type="button" data-category="Design">Design</button>
       <button class="cat-btn" type="button" data-category="Culture">Culture</button>
       <button class="cat-btn" type="button" data-category="Technology">Technology</button>
@@ -1663,6 +1688,7 @@
         <div class="footer-col">
           <h4>Sections</h4>
           <ul class="footer-links">
+            <li><button type="button" data-footer-cat="Sports">Sports</button></li>
             <li><button type="button" data-footer-cat="Design">Design</button></li>
             <li><button type="button" data-footer-cat="Culture">Culture</button></li>
             <li><button type="button" data-footer-cat="Technology">Technology</button></li>
@@ -1953,7 +1979,8 @@
             <ellipse cx="604" cy="290" rx="18" ry="4" fill="#18352f"/>
             <circle cx="152" cy="136" r="54" fill="#e6cfa9" opacity="0.5"/>
           </svg>
-        `
+        `,
+        footballHero: `<img src="./images/football-academy-hero.jpg" alt="Young amateur football players practicing passing drills on a sunlit neighborhood grass pitch at golden hour" />`
       };
 
       /* ---------------------------------------------------------------
@@ -1961,6 +1988,46 @@
          Edit this array to customize headlines, authors, and stories.
          --------------------------------------------------------------- */
       const ARTICLES = [
+        {
+          id: "where-the-game-begins",
+          category: "Sports",
+          title: "Where the Game Really Begins",
+          deck: "Long before stadium lights and transfer headlines, global football is shaped on worn neighborhood pitches by volunteer coaches, taped cones, and the unhurried rhythm of local academies.",
+          author: "Meridian Sports Desk",
+          authorRole: "Sports & Culture Desk",
+          authorBio: "Meridian Sports Desk covers global football culture, grassroots academies, and the communities built around the game.",
+          date: "Dec 31, 2026",
+          readTime: "6 min read",
+          art: "footballHero",
+          caption: "Golden-hour training session on a neighborhood grass pitch, where passing drills begin long before match day.",
+          featured: true,
+          tags: ["Sports", "Football", "Grassroots", "Culture"],
+          body: [
+            { type: "p", lead: true, text: "Every weekend across thousands of cities, the biggest sport on earth shrinks back down to human scale. There are no pitch-side cameras, no LED perimeter boards, and no halftime studio panels—only a bag of slightly scuffed footballs, a chalk touchline fading into dry grass, and a dozen teenagers arguing playfully over whether a shot skimmed the crossbar." },
+            { type: "p", text: "It is easy to think of football primarily as a broadcast spectacle built inside billion-dollar arenas. Yet the styles, rivalries, and instincts that define major tournaments almost always trace back to smaller places: courtyard cages, schoolyards, unpaved coastal fields, and modest grassroots academies that run on repetition and community trust." },
+            { type: "h2", text: "The quiet craft of grassroots coaching" },
+            { type: "p", text: "At the foundation of every neighborhood program is someone who shows up half an hour early with a battered notebook and a crate of orange cones. Before tactics or formations enter the conversation, grassroots coaches teach something more durable: first touch under pressure, scanning the pitch before the ball arrives, and picking up a teammate after a missed pass." },
+            {
+              type: "image",
+              src: "./images/football-coach-drills.jpg",
+              alt: "A grassroots football coach holding a worn tactical notebook and pencil beside a stitched leather ball and training cones on morning grass",
+              caption: "Morning preparation before training: sketched passing triangles, weathered cones, and a dew-damp match ball."
+            },
+            { type: "quote", text: "You can buy better turf and newer shirts, but you cannot rush the thousands of small touches it takes for a young player to feel calm on the ball." },
+            { type: "p", text: "Across West Africa, South America, and Southern Europe alike, the most effective academies share a surprisingly simple philosophy. They prioritize small-sided games over endless laps. When four players share a tight patch of grass with five others, everyone touches the ball constantly, decisions happen every two seconds, and creativity stops being a luxury reserved for the tallest athlete on the pitch." },
+            { type: "h2", text: "A neighborhood gathered along the fence" },
+            { type: "p", text: "By late afternoon, the distinction between training ground and town square disappears. Commuters pause behind the chain-link fence on their walk home. Younger siblings chase stray clearances behind the goalposts. Older players who aged out of the youth squad hang around to officiate five-a-side games until the floodlights click on." },
+            {
+              type: "image",
+              src: "./images/football-dusk-pitch.jpg",
+              alt: "Community football match played under warm floodlights at dusk with local spectators lined up along the sideline fence",
+              caption: "When dusk settles, urban pitches shift into gathering places lit by overhead towers and sideline conversation."
+            },
+            { type: "p", text: "That social gravity explains why football travels so effortlessly across borders and languages. A shared understanding of space, timing, and fair play lets strangers join a match within thirty seconds of arriving in a new city. And even for players who never sign a professional contract, the lessons learned inside those ninety-minute evenings—resilience, composure, and belonging—tend to outlast the final whistle by decades." },
+            { type: "h2", text: "Protecting the spaces that sustain the sport" },
+            { type: "p", text: "As urban land grows scarcer, keeping open public pitches accessible may be the most important investment any football culture can make. Floodlights that stay on past sunset, maintained goal nets, and modest funding for local coaching badges return far more to a city than their line item suggests—nurturing not only the next wave of talent, but a healthier everyday rhythm for the neighborhood around them." }
+          ]
+        },
         {
           id: "quiet-architecture",
           category: "Design",
@@ -1972,7 +2039,7 @@
           readTime: "7 min read",
           art: "architecture",
           caption: "Illustration: Sunlit courtyard geometry and deep-set arches.",
-          featured: true,
+          featured: false,
           tags: ["Architecture", "Minimalism", "Urban Life", "Craft"],
           body: [
             { type: "p", lead: true, text: "Step into almost any memorable public room built before 1930 and you notice the same quality before you notice the ornament: the silence of the light. Rather than flooding every corner with uniform brightness, older builders treated shadow as a structural material." },
@@ -2463,6 +2530,14 @@
           .map((block) => {
             if (block.type === "h2") return `<h2>${escapeHtml(block.text)}</h2>`;
             if (block.type === "quote") return `<blockquote class="article-pullquote">&ldquo;${escapeHtml(block.text)}&rdquo;</blockquote>`;
+            if (block.type === "image") {
+              return `
+                <figure class="article-inline-figure">
+                  <img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || block.caption || "")}" loading="lazy" />
+                  ${block.caption ? `<figcaption class="article-caption">${escapeHtml(block.caption)}</figcaption>` : ""}
+                </figure>
+              `;
+            }
             return `<p class="${block.lead ? "lead-para" : ""}">${escapeHtml(block.text)}</p>`;
           })
           .join("");
@@ -2502,7 +2577,7 @@
             <div class="author-avatar" aria-hidden="true">${escapeHtml(getInitials(story.author))}</div>
             <div>
               <p class="author-bio__name">${escapeHtml(story.author)}</p>
-              <p class="author-bio__text">${escapeHtml(story.authorRole)} at Meridian, writing about the intersection of everyday spaces, craft, and contemporary life.</p>
+              <p class="author-bio__text">${escapeHtml(story.authorBio || `${story.authorRole} at Meridian, writing about the intersection of everyday spaces, craft, and contemporary life.`)}</p>
             </div>
           </section>
 
