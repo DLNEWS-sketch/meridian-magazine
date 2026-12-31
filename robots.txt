@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dlnews-sketch.github.io/meridian-magazine/sitemap.xml
