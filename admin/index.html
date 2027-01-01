@@ -758,6 +758,25 @@
           </div>
 
           <div class="panel">
+            <h2 class="panel-title">Gemini Writing Assistant</h2>
+            <p class="field-hint">The Gemini API key stays on your server. Configure the Worker URL and its access token for this browser session.</p>
+            <div class="field">
+              <label for="aiWorkerUrl">Cloudflare Worker URL</label>
+              <input id="aiWorkerUrl" class="input" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" autocomplete="url" />
+            </div>
+            <div class="field">
+              <label for="aiAccessToken">Worker access token</label>
+              <input id="aiAccessToken" class="input" type="password" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="aiInstructions">What should the article cover?</label>
+              <textarea id="aiInstructions" class="textarea" rows="4" placeholder="Describe the angle, key points, audience, and sources to use..."></textarea>
+            </div>
+            <button id="aiDraftBtn" class="btn btn-primary" type="button">Draft / revise with Gemini</button>
+            <p id="aiStatus" class="field-hint" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="panel">
             <h2 class="panel-title">Google Search &amp; Breadcrumb Preview</h2>
             <div class="serp-box">
               <div id="serpUrl" class="serp-url">dlnews-sketch.github.io &rsaquo; meridian-magazine &rsaquo; Sports</div>
@@ -1090,6 +1109,11 @@ MERIDIAN-META--&gt;
         downloadHtmlBtn: document.getElementById("downloadHtmlBtn"),
         copyHtmlBtn: document.getElementById("copyHtmlBtn"),
         deletePostBtn: document.getElementById("deletePostBtn"),
+        aiWorkerUrl: document.getElementById("aiWorkerUrl"),
+        aiAccessToken: document.getElementById("aiAccessToken"),
+        aiInstructions: document.getElementById("aiInstructions"),
+        aiDraftBtn: document.getElementById("aiDraftBtn"),
+        aiStatus: document.getElementById("aiStatus"),
 
         prevCat: document.getElementById("prevCat"),
         prevTitleCrumb: document.getElementById("prevTitleCrumb"),
@@ -1173,6 +1197,104 @@ MERIDIAN-META--&gt;
 
       function hideBanner() {
         els.globalBanner.style.display = "none";
+      }
+
+      function sanitizeGeneratedHtml(html) {
+        const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+        const allowedTags = new Set(["P", "H2", "H3", "STRONG", "EM", "A", "UL", "OL", "LI", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "HR", "BR", "CODE", "PRE"]);
+        const discardTags = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE"]);
+
+        function clean(parent) {
+          for (const node of [...parent.childNodes]) {
+            if (node.nodeType !== Node.ELEMENT_NODE) continue;
+            if (discardTags.has(node.tagName)) {
+              node.remove();
+              continue;
+            }
+            clean(node);
+            if (!allowedTags.has(node.tagName)) {
+              node.replaceWith(...node.childNodes);
+              continue;
+            }
+            for (const attr of [...node.attributes]) {
+              if (node.tagName === "A" && attr.name === "href") {
+                try {
+                  const url = new URL(attr.value, SITE_URL);
+                  if (["http:", "https:", "mailto:"].includes(url.protocol)) continue;
+                } catch {}
+              }
+              if (node.tagName === "P" && attr.name === "class" && attr.value === "lead") continue;
+              node.removeAttribute(attr.name);
+            }
+          }
+        }
+
+        clean(doc.body);
+        return doc.body.innerHTML.trim();
+      }
+
+      async function draftWithGemini() {
+        const workerUrl = els.aiWorkerUrl.value.trim();
+        const accessToken = els.aiAccessToken.value.trim();
+        const instructions = els.aiInstructions.value.trim();
+        if (!els.postTitle.value.trim()) {
+          showToast("Enter an article headline first");
+          els.postTitle.focus();
+          return;
+        }
+        if (!instructions) {
+          showToast("Describe what the article should cover");
+          els.aiInstructions.focus();
+          return;
+        }
+        let endpoint;
+        try {
+          endpoint = new URL(workerUrl);
+          if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) throw new Error();
+        } catch {
+          showToast("Enter a valid HTTPS Cloudflare Worker URL");
+          els.aiWorkerUrl.focus();
+          return;
+        }
+        if (!accessToken) {
+          showToast("Enter the Worker access token");
+          els.aiAccessToken.focus();
+          return;
+        }
+
+        els.aiDraftBtn.disabled = true;
+        els.aiStatus.textContent = "Generating draft…";
+        try {
+          const response = await fetch(endpoint.href.replace(/\/+$/, "") + "/generate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${accessToken}`
+            },
+            body: JSON.stringify({
+              title: els.postTitle.value.trim(),
+              category: els.postCategory.value,
+              brief: instructions,
+              existingHtml: els.postHtml.value
+            })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || `Worker request failed (${response.status})`);
+          const generatedHtml = sanitizeGeneratedHtml(result.html || "");
+          if (!generatedHtml) throw new Error("Gemini returned no usable article HTML");
+          if (els.postHtml.value.trim() && !confirm("Replace the current article body with Gemini's draft?")) {
+            els.aiStatus.textContent = "Draft not applied.";
+            return;
+          }
+          els.postHtml.value = generatedHtml;
+          scheduleDraftSave();
+          updatePreview();
+          els.aiStatus.textContent = "Draft added to the editor. Review it before publishing.";
+        } catch (err) {
+          els.aiStatus.textContent = `Gemini request failed: ${err.message}`;
+        } finally {
+          els.aiDraftBtn.disabled = false;
+        }
       }
 
       function escapeHtml(value) {
@@ -1967,6 +2089,7 @@ MERIDIAN-META--&gt;
       });
 
       els.publishBtn.addEventListener("click", publishPost);
+      els.aiDraftBtn.addEventListener("click", draftWithGemini);
       els.deletePostBtn.addEventListener("click", () => {
         if (state.editingOriginalId) requestDeletePost(state.editingOriginalId);
       });

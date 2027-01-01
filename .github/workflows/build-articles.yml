@@ -5,6 +5,7 @@ on:
     paths:
       - "posts/**"
       - "index.html"
+      - "admin/**"
       - "build-articles.js"
       - ".github/workflows/build-articles.yml"
   workflow_dispatch:
