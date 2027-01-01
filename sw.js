@@ -1,8 +1,10 @@
-const CACHE_NAME = "meridian-magazine-v5";
+const CACHE_NAME = "meridian-magazine-v6";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./assets/info.css",
+  "./images/founder.jpg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { INFO_PAGES, REVIEW_ISO, renderSocialIconsRow, renderPolicyFooterLinks } = require("./site-meta.js");
 
 const ROOT = __dirname;
 const POSTS_DIR = path.join(ROOT, "posts");
@@ -766,20 +767,102 @@ ${safeJsonForScript(articleSchema)}
       font-size: 0.8rem;
       color: var(--ink-muted);
     }
-    footer {
-      max-width: 740px;
+    .article-site-footer {
+      border-top: 1px solid var(--ink);
+      background: var(--paper);
+      padding: 36px 20px 44px;
+      font-family: var(--sans);
+    }
+    .article-footer-inner {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 20px 20px 56px;
-      border-top: 1px solid var(--rule);
+    }
+    .article-footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .article-footer-brand {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .article-footer-desc {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 38ch;
+    }
+    .footer-social-label {
+      display: block;
+      margin: 0 0 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .footer-social-row {
       display: flex;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      font: 0.88rem/1.4 var(--sans);
+      gap: 8px;
+    }
+    .footer-social-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--social-color, var(--ink));
+      text-decoration: none;
+    }
+    .footer-social-link:hover { border-color: var(--accent); }
+    .footer-social-link svg { width: 17px; height: 17px; display: block; }
+    .article-footer-col h4 {
+      margin: 0 0 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .footer-links--two-col {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+    .footer-links--two-col a {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      text-decoration: none;
+    }
+    .footer-links--two-col a:hover { color: var(--accent); }
+    .article-footer-bottom {
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
       color: var(--ink-muted);
     }
-    footer a { text-decoration: none; font-weight: 600; }
-    footer a:hover { color: var(--accent); }
+    .article-footer-bottom a { color: var(--ink-secondary); text-decoration: none; font-weight: 600; }
+    .article-footer-bottom a:hover { color: var(--accent); }
+    @media (max-width: 720px) {
+      .article-footer-grid { grid-template-columns: 1fr; }
+      .footer-links--two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body>
@@ -823,9 +906,27 @@ ${safeJsonForScript(articleSchema)}
     ${relatedSection}
   </main>
 
-  <footer>
-    <a href="${SITE_URL}">&larr; Back to ${SITE_NAME}</a>
-    <span>&copy; ${new Date().getUTCFullYear()} ${SITE_NAME}</span>
+  <footer class="article-site-footer">
+    <div class="article-footer-inner">
+      <div class="article-footer-grid">
+        <div>
+          <p class="article-footer-brand">${SITE_NAME}</p>
+          <p class="article-footer-desc">Independent coverage of Afrobeats, music, entertainment, technology, AI, business, sports, design, science, and digital culture.</p>
+          <span class="footer-social-label">Follow Meridian Magazine</span>
+          ${renderSocialIconsRow()}
+        </div>
+        <div class="article-footer-col">
+          <h4>Information &amp; Policies</h4>
+          <ul class="footer-links--two-col">
+            ${renderPolicyFooterLinks("", true)}
+          </ul>
+        </div>
+      </div>
+      <div class="article-footer-bottom">
+        <a href="${SITE_URL}">&larr; Back to ${SITE_NAME}</a>
+        <span>&copy; 2027 ${SITE_NAME}</span>
+      </div>
+    </div>
   </footer>
 </body>
 </html>
@@ -880,7 +981,10 @@ function main() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
   const latestIso = articles.reduce((max, a) => (a.dateModified > max ? a.dateModified : max), "") || new Date().toISOString().slice(0, 10);
-  const sitemapEntries = [{ loc: SITE_URL, lastmod: latestIso }];
+  const sitemapEntries = [
+    { loc: SITE_URL, lastmod: latestIso },
+    ...INFO_PAGES.map((p) => ({ loc: absoluteUrl(`${p.slug}/`), lastmod: REVIEW_ISO }))
+  ];
 
   for (const article of articles) {
     const directory = path.join(ARTICLES_DIR, article.id);
