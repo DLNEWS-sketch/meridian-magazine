@@ -142,7 +142,7 @@ const CONTENT_BY_SLUG = {
     kicker: "Legal & Data",
     title: "Privacy Policy",
     seoTitle: "Privacy Policy — Meridian Magazine",
-    metaDesc: "Read Meridian Magazine's Privacy Policy covering visitor information, Formspree newsletter sign-ups, localStorage, cookies, Google AdSense metadata, security, and privacy rights.",
+    metaDesc: "Read Meridian Magazine's Privacy Policy covering anonymous first-party analytics, visitor information, Formspree newsletter sign-ups, localStorage, cookies, security, and privacy rights.",
     lead: "This Privacy Policy explains how Meridian Magazine handles information when you visit, read, save articles, or subscribe to our newsletter on this website.",
     showLegalNotice: true,
     body: `
@@ -151,7 +151,8 @@ const CONTENT_BY_SLUG = {
       <p>This policy is drafted with Nigerian data-protection principles (including general awareness of the Nigeria Data Protection Act, 2023) and applicable international privacy expectations in mind. However, Meridian Magazine does not claim formal registration with any regulator unless explicitly verified and disclosed.</p>
 
       <h2>2. Information Collected Automatically</h2>
-      <p>When you visit our website, basic technical information may be processed automatically by our hosting infrastructure (GitHub Pages) or your browser to deliver web pages reliably and protect against abuse. Depending on hosting provider practices, this may include your IP address, browser type, operating system, referring page, requested URL, and date/time of access. Meridian Magazine does not directly run a custom backend database to log individual reader browsing histories.</p>
+      <p>When you visit our website, basic technical information may be processed automatically by our hosting infrastructure (GitHub Pages) or your browser to deliver web pages reliably and protect against abuse. Depending on hosting provider practices, this may include your IP address, browser type, operating system, referring page, requested URL, and date/time of access.</p>
+      <p>When the Meridian first-party analytics service is configured, the Cloudflare Worker receives the page path (without query strings or fragments), referring domain (not the full referring URL), approximate device class, and a temporary session identifier. It hashes that identifier with a daily secret, then stores the path, referrer domain, device class, timestamp, and hash in Cloudflare D1. The original identifier and visitor IP address are not stored in the analytics database. Analytics records are retained for up to 90 days and then automatically deleted. Analytics uses session-only browser storage and does not set cookies.</p>
 
       <h2>3. Information You Voluntarily Submit</h2>
       <ul>
@@ -160,18 +161,19 @@ const CONTENT_BY_SLUG = {
       </ul>
 
       <h2>4. Local Browser Storage &amp; Offline Caching</h2>
-      <p>Our website uses standard browser features locally on your device — not on our servers:</p>
+      <p>Our website uses standard browser features locally on your device:</p>
       <ul>
         <li><strong>localStorage (<code>meridian_saved_articles_v1</code>):</strong> Stores the list of articles you choose to bookmark in your Saved Reading List so they remain saved between visits in that browser.</li>
+        <li><strong>sessionStorage (<code>meridian_analytics_session_v1</code>):</strong> When analytics is configured, holds a random, temporary identifier for the current browser tab session. It is not a cookie and is removed by the browser when the tab session ends.</li>
         <li><strong>Service Worker Cache (<code>sw.js</code>):</strong> Temporarily stores copies of website pages, images, and icons in your browser cache so Meridian Magazine loads faster and can remain readable offline as an installable web app (PWA).</li>
       </ul>
       <p>You can clear locally stored items and cached pages anytime through your browser's site-data settings.</p>
 
       <h2>5. Cookies &amp; Similar Technologies</h2>
-      <p>Meridian Magazine's own first-party JavaScript does not directly write advertising or tracking cookies. For full details on browser storage, service worker caching, and how third-party services may use cookies if enabled, please read our <a href="../cookie-policy/">Cookie Policy</a>.</p>
+      <p>Meridian Magazine's first-party analytics uses temporary session storage, not cookies. The website does not directly write advertising cookies. For full details on browser storage and third-party services, please read our <a href="../cookie-policy/">Cookie Policy</a>.</p>
 
       <h2>6. Website Analytics</h2>
-      <p>At the time of this policy's review (${REVIEW_DATE}), <strong>no third-party web analytics script</strong> (such as Google Analytics, Hotjar, or Microsoft Clarity) is installed in this website's public source code. If analytics tools are added in the future, this Privacy Policy and our Cookie Policy will be updated to identify them clearly.</p>
+      <p>Meridian's Cloudflare-hosted first-party analytics is designed to report aggregate page views, daily unique browser-tab sessions, page paths, referring domains, and approximate device classes. It does not use third-party analytics scripts, cookies, full referrer URLs, query strings, or stored IP addresses. The analytics Worker and database must be configured by the site operator before reports can be collected. Records are automatically deleted after 90 days. You can prevent analytics session storage by blocking browser storage; when storage is unavailable, the page still functions and the identifier is not retained between page views.</p>
 
       <h2>7. Advertising Services</h2>
       <p>Public pages of Meridian Magazine include a Google AdSense account verification meta tag (<code>google-adsense-account</code>). At the time of this review, no live AdSense ad-delivery script is embedded directly in the homepage source code. If Google AdSense or another advertising network is activated to serve ads, those third-party providers may use cookies or similar identifiers to deliver, measure, or personalize ads subject to their own privacy policies and applicable consent settings.</p>
@@ -515,9 +517,14 @@ const CONTENT_BY_SLUG = {
               <td>Caches pages, stylesheets, images, and icons locally so the site loads quickly and supports offline reading.</td>
             </tr>
             <tr>
+              <td><strong>First-party analytics session storage</strong></td>
+              <td>Used only while analytics is configured</td>
+              <td>A temporary random ID in <code>sessionStorage</code> groups page views within a tab session. It is not a cookie and is not retained after that session ends.</td>
+            </tr>
+            <tr>
               <td><strong>Analytics cookies</strong></td>
-              <td>None verified / not installed</td>
-              <td>No third-party analytics tracking script (such as Google Analytics) is currently installed in the public codebase.</td>
+              <td>None</td>
+              <td>Meridian does not set analytics cookies or load third-party analytics scripts.</td>
             </tr>
             <tr>
               <td><strong>Advertising cookies</strong></td>
@@ -536,23 +543,23 @@ const CONTENT_BY_SLUG = {
       <h2>3. Essential, Analytics, Advertising &amp; Third-Party Cookies Explained</h2>
       <ul>
         <li><strong>Essential storage / cookies:</strong> Necessary for core site features you request, such as remembering your Saved Reading List locally or caching pages for offline reading.</li>
-        <li><strong>Analytics cookies:</strong> Used by websites to understand aggregate visits and popular pages. None are currently deployed by Meridian Magazine.</li>
+        <li><strong>Analytics:</strong> When configured, Meridian's first-party service counts aggregate page views using temporary session storage. It does not set analytics cookies.</li>
         <li><strong>Advertising cookies:</strong> Used by ad networks (such as Google AdSense, if enabled) to serve, cap, measure, or personalize ads.</li>
         <li><strong>Third-party cookies:</strong> May be placed by external services or websites you interact with after leaving Meridian Magazine (such as YouTube, TikTok, Instagram, Facebook, Telegram, WhatsApp, or X).</li>
       </ul>
 
       <h2>4. Managing Preferences &amp; Browser Controls</h2>
-      <p>Because Meridian Magazine does not currently run non-essential first-party tracking or advertising scripts on public reader pages, no intrusive pop-up cookie banner is presently required for core reading. You can manage or clear cookies, <code>localStorage</code>, and Service Worker caches anytime in your browser:</p>
+      <p>Meridian's first-party analytics uses temporary session storage and does not set cookies. Whether any notice or consent is required can depend on where visitors are located; this general policy is not legal advice. You can manage or clear cookies, <code>localStorage</code>, session storage, and Service Worker caches in your browser:</p>
       <ul>
         <li><strong>Google Chrome:</strong> Settings &rarr; Privacy and security &rarr; Third-party cookies / Delete browsing data.</li>
         <li><strong>Safari (iPhone, iPad &amp; Mac):</strong> Settings &rarr; Safari &rarr; Advanced / Clear History and Website Data.</li>
         <li><strong>Mozilla Firefox:</strong> Settings &rarr; Privacy &amp; Security &rarr; Cookies and Site Data.</li>
         <li><strong>Microsoft Edge:</strong> Settings &rarr; Cookies and site permissions &rarr; Manage and delete cookies and site data.</li>
       </ul>
-      <p>Note that clearing site data in your browser will also clear your locally saved Meridian Magazine reading list.</p>
+      <p>Clearing site data in your browser will also clear your locally saved Meridian Magazine reading list and any temporary analytics session identifier.</p>
 
       <h2>5. Updates &amp; Contact</h2>
-      <p>If we introduce new analytics tools, live ad scripts, or preference controls in the future, we will update this Cookie Policy and our <a href="../privacy-policy/">Privacy Policy</a>. Questions can be sent via our <a href="../contact/">Contact Us</a> page.</p>
+      <p>If analytics behavior, live ad scripts, or preference controls change, we will update this Cookie Policy and our <a href="../privacy-policy/">Privacy Policy</a>. Questions can be sent via our <a href="../contact/">Contact Us</a> page.</p>
     `
   },
 
@@ -802,6 +809,7 @@ ${JSON.stringify(breadcrumbSchema, null, 2)}
       </div>
     </div>
   </footer>
+  <script src="../assets/analytics.js" defer></script>
 </body>
 </html>
 `;
