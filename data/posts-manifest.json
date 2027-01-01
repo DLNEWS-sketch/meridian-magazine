@@ -22,6 +22,28 @@
     "url": "https://dlnews-sketch.github.io/meridian-magazine/articles/how-afrobeats-and-street-pop-are-rebuilding-for-2027/"
   },
   {
+    "id": "what-make-google-antigravity-special",
+    "title": "What Make Google Antigravity Special",
+    "category": "Technology",
+    "deck": "Antigravity: The Google AI For Building Website And App",
+    "author": "MERIDIAN MICH",
+    "authorRole": "Contributing Writer",
+    "date": "Jan 01, 2027",
+    "isoDate": "2027-01-01",
+    "readTime": "2 min read",
+    "art": null,
+    "image": null,
+    "caption": "",
+    "featured": false,
+    "pick": false,
+    "essayFeature": false,
+    "tags": [
+      "AI&TECH"
+    ],
+    "postFile": "posts/what-make-google-antigravity-special.html",
+    "url": "https://dlnews-sketch.github.io/meridian-magazine/articles/what-make-google-antigravity-special/"
+  },
+  {
     "id": "where-the-game-begins",
     "title": "Where the Game Really Begins",
     "category": "Sports",
