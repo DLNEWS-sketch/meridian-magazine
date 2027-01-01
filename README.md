@@ -11,3 +11,5 @@ A clean, modern editorial magazine website built as a standalone HTML, CSS, and 
 
 ## Customizing
 Edit the `ARTICLES` array in [`index.html`](index.html) to replace headlines, categories, authors, tags, and story copy, or replace the SVG entries in `ARTWORKS` with your own images.
+
+After adding or editing an article, run `node build-articles.js` before publishing. It generates a static page at `articles/<id>/index.html` for every article, creates a share-preview image for inline SVG artwork, and updates `sitemap.xml`. Article pages include their own Open Graph and Twitter metadata and work without JavaScript.

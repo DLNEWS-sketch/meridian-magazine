@@ -1,0 +1,19 @@
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coastal topographic map and lighthouse illustration">
+            <rect width="800" height="500" fill="#dde5e3"/>
+            <path d="M0 320 C160 280 280 355 440 315 C590 278 685 245 800 265 L800 500 L0 500 Z" fill="#2d5a53"/>
+            <path d="M0 365 C190 328 320 398 510 358 C650 328 730 310 800 325 L800 500 L0 500 Z" fill="#22453f"/>
+            <path d="M0 422 C210 392 380 448 580 412 C690 392 750 385 800 394 L800 500 L0 500 Z" fill="#18342f"/>
+            <path d="M0 112 C180 142 320 62 520 105 C640 130 730 118 800 94" fill="none" stroke="#c3cfcb" stroke-width="2"/>
+            <path d="M0 162 C190 198 360 120 550 156 C670 178 740 166 800 142" fill="none" stroke="#c3cfcb" stroke-width="2"/>
+            <path d="M0 220 C210 248 390 182 570 210 C680 228 750 216 800 196" fill="none" stroke="#c3cfcb" stroke-width="2"/>
+            <circle cx="210" cy="118" r="46" fill="#e9c89f"/>
+            <path d="M476 286 Q565 186 738 228 L800 264 L800 302 Q615 316 476 286 Z" fill="#d9cbb3"/>
+            <path d="M518 282 Q582 214 708 242 L746 278 Q604 294 518 282 Z" fill="#c4b296"/>
+            <rect x="614" y="138" width="28" height="94" fill="#faf7f0"/>
+            <rect x="614" y="168" width="28" height="22" fill="#b84a2f"/>
+            <polygon points="608,138 648,138 628,114" fill="#1f2524"/>
+            <polygon points="614,132 370,74 370,152" fill="#f7e4b6" opacity="0.34"/>
+            <circle cx="628" cy="133" r="5" fill="#f4b958"/>
+            <line x1="88" y1="398" x2="210" y2="398" stroke="#e4ebe9" stroke-width="2" opacity="0.45"/>
+            <line x1="252" y1="436" x2="396" y2="436" stroke="#e4ebe9" stroke-width="2" opacity="0.35"/>
+          </svg>

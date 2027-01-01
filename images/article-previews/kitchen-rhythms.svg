@@ -1,0 +1,16 @@
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist ceramic vessels still life illustration">
+            <rect width="800" height="500" fill="#f3eee6"/>
+            <rect y="346" width="800" height="154" fill="#e1d8ca"/>
+            <ellipse cx="300" cy="364" rx="108" ry="18" fill="#cfc3b1"/>
+            <ellipse cx="478" cy="366" rx="88" ry="15" fill="#cfc3b1"/>
+            <ellipse cx="604" cy="368" rx="60" ry="11" fill="#cfc3b1"/>
+            <path d="M238 360 C216 292 222 212 268 176 L272 132 L328 132 L332 176 C378 212 384 292 362 360 Z" fill="#b84a2f"/>
+            <path d="M272 132 L300 132 L300 360 L238 360 C216 292 222 212 268 176 Z" fill="#a23d24" opacity="0.3"/>
+            <ellipse cx="300" cy="132" rx="28" ry="7" fill="#7c2f1b"/>
+            <path d="M416 364 C402 318 410 264 448 242 L448 220 L508 220 L508 242 C546 264 554 318 540 364 Z" fill="#f9f6f0" stroke="#d9d0c1" stroke-width="2"/>
+            <path d="M448 242 L478 242 L478 364 L416 364 C402 318 410 264 448 242 Z" fill="#ece5d8" opacity="0.65"/>
+            <ellipse cx="478" cy="220" rx="30" ry="6" fill="#cfc5b6"/>
+            <path d="M562 364 C554 328 564 298 586 290 L622 290 C644 298 654 328 646 364 Z" fill="#244c44"/>
+            <ellipse cx="604" cy="290" rx="18" ry="4" fill="#18352f"/>
+            <circle cx="152" cy="136" r="54" fill="#e6cfa9" opacity="0.5"/>
+          </svg>

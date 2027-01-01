@@ -1,0 +1,18 @@
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pressed botanical archive illustration">
+            <rect width="800" height="500" fill="#f4efe5"/>
+            <rect x="64" y="42" width="672" height="416" fill="#fcfaf4" stroke="#d8cfc0" stroke-width="2"/>
+            <line x1="64" y1="398" x2="736" y2="398" stroke="#e6dfd2" stroke-width="1.5"/>
+            <line x1="164" y1="42" x2="164" y2="398" stroke="#ece6da" stroke-width="1.5"/>
+            <g transform="translate(410 388)">
+              <path d="M0 0 C-6 -96 -2 -198 18 -304" fill="none" stroke="#36594f" stroke-width="4" stroke-linecap="round"/>
+              <path d="M-2 -68 C-78 -86 -122 -136 -110 -174 C-60 -158 -18 -118 -2 -68 Z" fill="#4f7568"/>
+              <path d="M4 -128 C78 -144 128 -188 124 -226 C72 -214 26 -178 4 -128 Z" fill="#244c44"/>
+              <path d="M2 -188 C-62 -208 -96 -252 -84 -286 C-42 -270 -10 -234 2 -188 Z" fill="#6b8f82"/>
+              <path d="M10 -238 C64 -256 96 -288 92 -316 C52 -306 20 -276 10 -238 Z" fill="#b84a2f" opacity="0.88"/>
+              <path d="M16 -296 C-12 -324 -12 -356 20 -366 C42 -346 38 -314 16 -296 Z" fill="#3a6357"/>
+            </g>
+            <circle cx="114" cy="112" r="20" fill="#e5d5bc"/>
+            <line x1="94" y1="424" x2="262" y2="424" stroke="#9d9281" stroke-width="3"/>
+            <line x1="94" y1="436" x2="196" y2="436" stroke="#c3b9a8" stroke-width="2"/>
+            <text x="698" y="432" text-anchor="end" font-family="Georgia, serif" font-size="16" fill="#8b8170">FIG. IV</text>
+          </svg>

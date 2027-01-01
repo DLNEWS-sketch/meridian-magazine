@@ -14,18 +14,18 @@
   <meta property="og:url" content="https://dlnews-sketch.github.io/meridian-magazine/" />
   <meta property="og:title" content="Meridian — Sports, Culture, Craft, Science &amp; Essays" />
   <meta property="og:description" content="Independent essays on sports, culture, craft, science, and contemporary life. Featured: Where the Game Really Begins." />
-  <meta property="og:image" content="https://dlnews-sketch.github.io/meridian-magazine/images/og-cover.jpg" />
-  <meta property="og:image:secure_url" content="https://dlnews-sketch.github.io/meridian-magazine/images/og-cover.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Young football players practicing passing drills on a sunlit neighborhood grass pitch" />
+  <meta property="og:image" content="https://dlnews-sketch.github.io/meridian-magazine/icons/icon-192.png" />
+  <meta property="og:image:secure_url" content="https://dlnews-sketch.github.io/meridian-magazine/icons/icon-192.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="192" />
+  <meta property="og:image:height" content="192" />
+  <meta property="og:image:alt" content="Meridian Magazine favicon" />
 
   <!-- Twitter / X link preview -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Meridian — Sports, Culture, Craft, Science &amp; Essays" />
   <meta name="twitter:description" content="Independent essays on sports, culture, craft, science, and contemporary life. Featured: Where the Game Really Begins." />
-  <meta name="twitter:image" content="https://dlnews-sketch.github.io/meridian-magazine/images/og-cover.jpg" />
+  <meta name="twitter:image" content="https://dlnews-sketch.github.io/meridian-magazine/icons/icon-192.png" />
 
   <meta name="google-site-verification" content="ivWcEfMsAsGkznBOzGcK-3GhDUvUV6gNed7C_I5lzsQ" />
   <meta name="theme-color" content="#fafaf7" />
@@ -2122,6 +2122,19 @@
          State & persistence
          --------------------------------------------------------------- */
       const STORAGE_KEY = "meridian_saved_articles_v1";
+      const SITE_URL = "https://dlnews-sketch.github.io/meridian-magazine/";
+      const SITE_PATH = new URL(SITE_URL).pathname;
+
+      function getArticleUrl(id) {
+        return new URL(`articles/${encodeURIComponent(id)}/`, SITE_URL).pathname;
+      }
+
+      function getArticleIdFromLocation() {
+        const queryId = new URLSearchParams(window.location.search).get("article");
+        if (queryId) return queryId;
+        const match = window.location.pathname.match(/\/articles\/([^/]+)\/?$/);
+        return match ? decodeURIComponent(match[1]) : null;
+      }
       const FONT_STEPS = [1.0, 1.125, 1.25, 1.375];
 
       const state = {
@@ -2447,10 +2460,8 @@
         if (!story) return;
 
         if (updateUrl) {
-          const articleUrl = new URL(window.location.href);
-          articleUrl.searchParams.set("article", story.id);
-          articleUrl.hash = "";
-          if (articleUrl.href !== window.location.href) {
+          const articleUrl = getArticleUrl(story.id);
+          if (articleUrl !== window.location.pathname) {
             window.history.pushState(null, "", articleUrl);
           }
         }
@@ -2535,8 +2546,8 @@
       }
 
       function closeArticle() {
-        if (new URLSearchParams(window.location.search).has("article")) {
-          window.history.pushState(null, "", new URL("./", window.location.href));
+        if (getArticleIdFromLocation()) {
+          window.history.pushState(null, "", SITE_PATH);
         }
         state.activeArticleId = null;
         els.readerView.classList.remove("is-active");
@@ -2756,9 +2767,12 @@
       els.shareArticleBtn.addEventListener("click", async () => {
         const story = ARTICLES.find((a) => a.id === state.activeArticleId);
         const text = story ? `${story.title} — Meridian` : document.title;
+        const shareUrl = story
+          ? new URL(getArticleUrl(story.id), SITE_URL).href
+          : window.location.href;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(`${text}\n${window.location.href}`);
+            await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
             showToast("Link copied to clipboard");
           } else {
             showToast(`Ready to share: ${story ? story.title : "Meridian"}`);
@@ -2833,7 +2847,7 @@
 
       window.addEventListener("scroll", updateReadingProgress, { passive: true });
       window.addEventListener("popstate", () => {
-        const articleId = new URLSearchParams(window.location.search).get("article");
+        const articleId = getArticleIdFromLocation();
         const story = ARTICLES.find((article) => article.id === articleId);
         if (story) {
           openArticle(story.id, { updateUrl: false });
@@ -2847,11 +2861,14 @@
          --------------------------------------------------------------- */
       renderHome();
       renderBookmarkBadge();
-      const initialArticleId = new URLSearchParams(window.location.search).get("article");
+      const initialArticleId = getArticleIdFromLocation();
       if (ARTICLES.some((article) => article.id === initialArticleId)) {
+        if (new URLSearchParams(window.location.search).has("article")) {
+          window.history.replaceState(null, "", getArticleUrl(initialArticleId));
+        }
         openArticle(initialArticleId, { updateUrl: false });
       } else if (initialArticleId) {
-        window.history.replaceState(null, "", new URL("./", window.location.href));
+        window.history.replaceState(null, "", SITE_PATH);
       }
 
       /* ---------------------------------------------------------------

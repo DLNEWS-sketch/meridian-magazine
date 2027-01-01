@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://dlnews-sketch.github.io/meridian-magazine/</loc>
-    <lastmod>2026-12-31</lastmod>
-  </url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/where-the-game-begins/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/quiet-architecture/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/analog-revival/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/coastal-cartography/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/the-slow-web/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/botanical-archives/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/notes-on-silence/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/city-lighting-dusk/</loc></url>
+  <url><loc>https://dlnews-sketch.github.io/meridian-magazine/articles/kitchen-rhythms/</loc></url>
 </urlset>
