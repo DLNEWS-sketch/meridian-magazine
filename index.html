@@ -1578,7 +1578,7 @@
   <!-- Header & Masthead -->
   <header class="masthead" role="banner">
     <div class="container">
-      <a id="mastheadHome" class="masthead__brand" href="#top" aria-label="Meridian Home">Meridian</a>
+      <a id="mastheadHome" class="masthead__brand" href="./" aria-label="Meridian Home">Meridian</a>
       <p class="masthead__tagline">Independent essays on culture, craft, science, and contemporary life.</p>
     </div>
   </header>
@@ -2442,9 +2442,18 @@
         if (svgPath) svgPath.setAttribute("fill", saved ? "currentColor" : "none");
       }
 
-      function openArticle(id) {
+      function openArticle(id, { updateUrl = true } = {}) {
         const story = ARTICLES.find((a) => a.id === id);
         if (!story) return;
+
+        if (updateUrl) {
+          const articleUrl = new URL(window.location.href);
+          articleUrl.searchParams.set("article", story.id);
+          articleUrl.hash = "";
+          if (articleUrl.href !== window.location.href) {
+            window.history.pushState(null, "", articleUrl);
+          }
+        }
 
         closeOverlays();
         state.activeArticleId = story.id;
@@ -2526,6 +2535,9 @@
       }
 
       function closeArticle() {
+        if (new URLSearchParams(window.location.search).has("article")) {
+          window.history.pushState(null, "", new URL("./", window.location.href));
+        }
         state.activeArticleId = null;
         els.readerView.classList.remove("is-active");
         els.homeView.classList.remove("is-hidden");
@@ -2820,12 +2832,27 @@
       });
 
       window.addEventListener("scroll", updateReadingProgress, { passive: true });
+      window.addEventListener("popstate", () => {
+        const articleId = new URLSearchParams(window.location.search).get("article");
+        const story = ARTICLES.find((article) => article.id === articleId);
+        if (story) {
+          openArticle(story.id, { updateUrl: false });
+        } else if (state.activeArticleId) {
+          closeArticle();
+        }
+      });
 
       /* ---------------------------------------------------------------
          Boot
          --------------------------------------------------------------- */
       renderHome();
       renderBookmarkBadge();
+      const initialArticleId = new URLSearchParams(window.location.search).get("article");
+      if (ARTICLES.some((article) => article.id === initialArticleId)) {
+        openArticle(initialArticleId, { updateUrl: false });
+      } else if (initialArticleId) {
+        window.history.replaceState(null, "", new URL("./", window.location.href));
+      }
 
       /* ---------------------------------------------------------------
          PWA installation & offline service worker
