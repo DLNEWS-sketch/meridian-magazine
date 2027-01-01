@@ -132,9 +132,14 @@
               <td>Caches pages, stylesheets, images, and icons locally so the site loads quickly and supports offline reading.</td>
             </tr>
             <tr>
+              <td><strong>First-party analytics session storage</strong></td>
+              <td>Used only while analytics is configured</td>
+              <td>A temporary random ID in <code>sessionStorage</code> groups page views within a tab session. It is not a cookie and is not retained after that session ends.</td>
+            </tr>
+            <tr>
               <td><strong>Analytics cookies</strong></td>
-              <td>None verified / not installed</td>
-              <td>No third-party analytics tracking script (such as Google Analytics) is currently installed in the public codebase.</td>
+              <td>None</td>
+              <td>Meridian does not set analytics cookies or load third-party analytics scripts.</td>
             </tr>
             <tr>
               <td><strong>Advertising cookies</strong></td>
@@ -153,23 +158,23 @@
       <h2>3. Essential, Analytics, Advertising &amp; Third-Party Cookies Explained</h2>
       <ul>
         <li><strong>Essential storage / cookies:</strong> Necessary for core site features you request, such as remembering your Saved Reading List locally or caching pages for offline reading.</li>
-        <li><strong>Analytics cookies:</strong> Used by websites to understand aggregate visits and popular pages. None are currently deployed by Meridian Magazine.</li>
+        <li><strong>Analytics:</strong> When configured, Meridian's first-party service counts aggregate page views using temporary session storage. It does not set analytics cookies.</li>
         <li><strong>Advertising cookies:</strong> Used by ad networks (such as Google AdSense, if enabled) to serve, cap, measure, or personalize ads.</li>
         <li><strong>Third-party cookies:</strong> May be placed by external services or websites you interact with after leaving Meridian Magazine (such as YouTube, TikTok, Instagram, Facebook, Telegram, WhatsApp, or X).</li>
       </ul>
 
       <h2>4. Managing Preferences &amp; Browser Controls</h2>
-      <p>Because Meridian Magazine does not currently run non-essential first-party tracking or advertising scripts on public reader pages, no intrusive pop-up cookie banner is presently required for core reading. You can manage or clear cookies, <code>localStorage</code>, and Service Worker caches anytime in your browser:</p>
+      <p>Meridian's first-party analytics uses temporary session storage and does not set cookies. Whether any notice or consent is required can depend on where visitors are located; this general policy is not legal advice. You can manage or clear cookies, <code>localStorage</code>, session storage, and Service Worker caches in your browser:</p>
       <ul>
         <li><strong>Google Chrome:</strong> Settings &rarr; Privacy and security &rarr; Third-party cookies / Delete browsing data.</li>
         <li><strong>Safari (iPhone, iPad &amp; Mac):</strong> Settings &rarr; Safari &rarr; Advanced / Clear History and Website Data.</li>
         <li><strong>Mozilla Firefox:</strong> Settings &rarr; Privacy &amp; Security &rarr; Cookies and Site Data.</li>
         <li><strong>Microsoft Edge:</strong> Settings &rarr; Cookies and site permissions &rarr; Manage and delete cookies and site data.</li>
       </ul>
-      <p>Note that clearing site data in your browser will also clear your locally saved Meridian Magazine reading list.</p>
+      <p>Clearing site data in your browser will also clear your locally saved Meridian Magazine reading list and any temporary analytics session identifier.</p>
 
       <h2>5. Updates &amp; Contact</h2>
-      <p>If we introduce new analytics tools, live ad scripts, or preference controls in the future, we will update this Cookie Policy and our <a href="../privacy-policy/">Privacy Policy</a>. Questions can be sent via our <a href="../contact/">Contact Us</a> page.</p>
+      <p>If analytics behavior, live ad scripts, or preference controls change, we will update this Cookie Policy and our <a href="../privacy-policy/">Privacy Policy</a>. Questions can be sent via our <a href="../contact/">Contact Us</a> page.</p>
     
           </div>
         </article>
@@ -261,5 +266,6 @@
       </div>
     </div>
   </footer>
+  <script src="../assets/analytics.js" defer></script>
 </body>
 </html>

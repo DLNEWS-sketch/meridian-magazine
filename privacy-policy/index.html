@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Meridian Magazine</title>
-  <meta name="description" content="Read Meridian Magazine's Privacy Policy covering visitor information, Formspree newsletter sign-ups, localStorage, cookies, Google AdSense metadata, security, and privacy rights." />
+  <meta name="description" content="Read Meridian Magazine's Privacy Policy covering anonymous first-party analytics, visitor information, Formspree newsletter sign-ups, localStorage, cookies, security, and privacy rights." />
   <link rel="canonical" href="https://dlnews-sketch.github.io/meridian-magazine/privacy-policy/" />
   <meta name="theme-color" content="#fafaf7" />
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
@@ -13,12 +13,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Meridian Magazine" />
   <meta property="og:title" content="Privacy Policy — Meridian Magazine" />
-  <meta property="og:description" content="Read Meridian Magazine's Privacy Policy covering visitor information, Formspree newsletter sign-ups, localStorage, cookies, Google AdSense metadata, security, and privacy rights." />
+  <meta property="og:description" content="Read Meridian Magazine's Privacy Policy covering anonymous first-party analytics, visitor information, Formspree newsletter sign-ups, localStorage, cookies, security, and privacy rights." />
   <meta property="og:url" content="https://dlnews-sketch.github.io/meridian-magazine/privacy-policy/" />
   <meta property="og:image" content="https://dlnews-sketch.github.io/meridian-magazine/icons/icon-192.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Privacy Policy — Meridian Magazine" />
-  <meta name="twitter:description" content="Read Meridian Magazine's Privacy Policy covering visitor information, Formspree newsletter sign-ups, localStorage, cookies, Google AdSense metadata, security, and privacy rights." />
+  <meta name="twitter:description" content="Read Meridian Magazine's Privacy Policy covering anonymous first-party analytics, visitor information, Formspree newsletter sign-ups, localStorage, cookies, security, and privacy rights." />
   <link rel="stylesheet" href="../assets/info.css" />
   <script type="application/ld+json">
 {
@@ -106,7 +106,8 @@
       <p>This policy is drafted with Nigerian data-protection principles (including general awareness of the Nigeria Data Protection Act, 2023) and applicable international privacy expectations in mind. However, Meridian Magazine does not claim formal registration with any regulator unless explicitly verified and disclosed.</p>
 
       <h2>2. Information Collected Automatically</h2>
-      <p>When you visit our website, basic technical information may be processed automatically by our hosting infrastructure (GitHub Pages) or your browser to deliver web pages reliably and protect against abuse. Depending on hosting provider practices, this may include your IP address, browser type, operating system, referring page, requested URL, and date/time of access. Meridian Magazine does not directly run a custom backend database to log individual reader browsing histories.</p>
+      <p>When you visit our website, basic technical information may be processed automatically by our hosting infrastructure (GitHub Pages) or your browser to deliver web pages reliably and protect against abuse. Depending on hosting provider practices, this may include your IP address, browser type, operating system, referring page, requested URL, and date/time of access.</p>
+      <p>When the Meridian first-party analytics service is configured, the Cloudflare Worker receives the page path (without query strings or fragments), referring domain (not the full referring URL), approximate device class, and a temporary session identifier. It hashes that identifier with a daily secret, then stores the path, referrer domain, device class, timestamp, and hash in Cloudflare D1. The original identifier and visitor IP address are not stored in the analytics database. Analytics records are retained for up to 90 days and then automatically deleted. Analytics uses session-only browser storage and does not set cookies.</p>
 
       <h2>3. Information You Voluntarily Submit</h2>
       <ul>
@@ -115,18 +116,19 @@
       </ul>
 
       <h2>4. Local Browser Storage &amp; Offline Caching</h2>
-      <p>Our website uses standard browser features locally on your device — not on our servers:</p>
+      <p>Our website uses standard browser features locally on your device:</p>
       <ul>
         <li><strong>localStorage (<code>meridian_saved_articles_v1</code>):</strong> Stores the list of articles you choose to bookmark in your Saved Reading List so they remain saved between visits in that browser.</li>
+        <li><strong>sessionStorage (<code>meridian_analytics_session_v1</code>):</strong> When analytics is configured, holds a random, temporary identifier for the current browser tab session. It is not a cookie and is removed by the browser when the tab session ends.</li>
         <li><strong>Service Worker Cache (<code>sw.js</code>):</strong> Temporarily stores copies of website pages, images, and icons in your browser cache so Meridian Magazine loads faster and can remain readable offline as an installable web app (PWA).</li>
       </ul>
       <p>You can clear locally stored items and cached pages anytime through your browser's site-data settings.</p>
 
       <h2>5. Cookies &amp; Similar Technologies</h2>
-      <p>Meridian Magazine's own first-party JavaScript does not directly write advertising or tracking cookies. For full details on browser storage, service worker caching, and how third-party services may use cookies if enabled, please read our <a href="../cookie-policy/">Cookie Policy</a>.</p>
+      <p>Meridian Magazine's first-party analytics uses temporary session storage, not cookies. The website does not directly write advertising cookies. For full details on browser storage and third-party services, please read our <a href="../cookie-policy/">Cookie Policy</a>.</p>
 
       <h2>6. Website Analytics</h2>
-      <p>At the time of this policy's review (January 2027), <strong>no third-party web analytics script</strong> (such as Google Analytics, Hotjar, or Microsoft Clarity) is installed in this website's public source code. If analytics tools are added in the future, this Privacy Policy and our Cookie Policy will be updated to identify them clearly.</p>
+      <p>Meridian's Cloudflare-hosted first-party analytics is designed to report aggregate page views, daily unique browser-tab sessions, page paths, referring domains, and approximate device classes. It does not use third-party analytics scripts, cookies, full referrer URLs, query strings, or stored IP addresses. The analytics Worker and database must be configured by the site operator before reports can be collected. Records are automatically deleted after 90 days. You can prevent analytics session storage by blocking browser storage; when storage is unavailable, the page still functions and the identifier is not retained between page views.</p>
 
       <h2>7. Advertising Services</h2>
       <p>Public pages of Meridian Magazine include a Google AdSense account verification meta tag (<code>google-adsense-account</code>). At the time of this review, no live AdSense ad-delivery script is embedded directly in the homepage source code. If Google AdSense or another advertising network is activated to serve ads, those third-party providers may use cookies or similar identifiers to deliver, measure, or personalize ads subject to their own privacy policies and applicable consent settings.</p>
@@ -251,5 +253,6 @@
       </div>
     </div>
   </footer>
+  <script src="../assets/analytics.js" defer></script>
 </body>
 </html>

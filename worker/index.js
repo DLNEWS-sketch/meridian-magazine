@@ -6,6 +6,9 @@ const UPSTREAM_TIMEOUT_MS = 90_000;
 const MAX_BRIEF_LENGTH = 6000;
 const MAX_ARTICLE_LENGTH = 24000;
 const MAX_REQUEST_LENGTH = 32000;
+const MAX_ANALYTICS_REQUEST_LENGTH = 2048;
+const ANALYTICS_RETENTION_DAYS = 90;
+const ANALYTICS_PATH_PREFIX = "/meridian-magazine/";
 
 function jsonResponse(body, status, origin) {
   return new Response(JSON.stringify(body), {
@@ -45,6 +48,153 @@ function stripMarkdownFences(text) {
     .trim();
 }
 
+function validPagePath(rawPath) {
+  if (typeof rawPath !== "string" || rawPath.length > 240 || rawPath.includes("?") || rawPath.includes("#")) {
+    return null;
+  }
+  let url;
+  try {
+    url = new URL(rawPath, ALLOWED_ORIGIN);
+  } catch {
+    return null;
+  }
+  if (url.origin !== ALLOWED_ORIGIN || !url.pathname.startsWith(ANALYTICS_PATH_PREFIX) || url.pathname.includes("/admin/")) {
+    return null;
+  }
+  return url.pathname;
+}
+
+function validReferrer(rawReferrer) {
+  if (rawReferrer === "") return "";
+  if (
+    typeof rawReferrer !== "string" ||
+    rawReferrer.length > 160 ||
+    !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(rawReferrer)
+  ) {
+    return null;
+  }
+  return rawReferrer.toLowerCase();
+}
+
+async function hashSessionId(sessionId, secret, eventDate) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${eventDate}:${sessionId}`));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function collectPageView(request, env) {
+  if (!env.ANALYTICS_DB || !env.ANALYTICS_HASH_SECRET) {
+    return jsonResponse({ error: "Analytics storage is not configured." }, 503, ALLOWED_ORIGIN);
+  }
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > MAX_ANALYTICS_REQUEST_LENGTH) {
+    return jsonResponse({ error: "Analytics event is too large." }, 413, ALLOWED_ORIGIN);
+  }
+
+  let input;
+  try {
+    const body = await request.text();
+    if (new TextEncoder().encode(body).length > MAX_ANALYTICS_REQUEST_LENGTH) {
+      return jsonResponse({ error: "Analytics event is too large." }, 413, ALLOWED_ORIGIN);
+    }
+    input = JSON.parse(body);
+  } catch {
+    return jsonResponse({ error: "Analytics event must contain valid JSON." }, 400, ALLOWED_ORIGIN);
+  }
+
+  const { sessionId, path, referrer, device } = input || {};
+  const safePath = validPagePath(path);
+  const safeReferrer = validReferrer(referrer);
+  if (
+    typeof sessionId !== "string" ||
+    !/^[a-z0-9_-]{20,80}$/i.test(sessionId) ||
+    !safePath ||
+    safeReferrer === null ||
+    !["mobile", "tablet", "desktop"].includes(device)
+  ) {
+    return jsonResponse({ error: "Analytics event contains invalid fields." }, 400, ALLOWED_ORIGIN);
+  }
+
+  const now = Date.now();
+  const eventDate = new Date(now).toISOString().slice(0, 10);
+  const sessionHash = await hashSessionId(sessionId, env.ANALYTICS_HASH_SECRET, eventDate);
+  await env.ANALYTICS_DB.prepare(
+    "INSERT INTO analytics_events (occurred_at, event_date, session_hash, path, referrer, device) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(now, eventDate, sessionHash, safePath, safeReferrer, device).run();
+
+  return jsonResponse({ recorded: true }, 202, ALLOWED_ORIGIN);
+}
+
+async function readAnalytics(request, env) {
+  if (!env.ANALYTICS_DB) {
+    return jsonResponse({ error: "Analytics storage is not configured." }, 503, ALLOWED_ORIGIN);
+  }
+  if (!env.ANALYTICS_ACCESS_TOKEN) {
+    return jsonResponse({ error: "Analytics access is not configured." }, 503, ALLOWED_ORIGIN);
+  }
+  const authorization = request.headers.get("Authorization") || "";
+  const match = authorization.match(/^Bearer (.+)$/);
+  if (!match || !tokenMatches(match[1], env.ANALYTICS_ACCESS_TOKEN)) {
+    return jsonResponse({ error: "Invalid analytics access token." }, 401, ALLOWED_ORIGIN);
+  }
+
+  const url = new URL(request.url);
+  const days = Number(url.searchParams.get("days") || "30");
+  if (![7, 30, 90].includes(days)) {
+    return jsonResponse({ error: "Choose an analytics range of 7, 30, or 90 days." }, 400, ALLOWED_ORIGIN);
+  }
+  const now = Date.now();
+  const start = now - days * 24 * 60 * 60 * 1000;
+  const withinRange = "occurred_at >= ? AND occurred_at < ?";
+  const values = [start, now];
+
+  const [summary, series, pages, referrers, devices] = await Promise.all([
+    env.ANALYTICS_DB.prepare(
+      `SELECT COUNT(*) AS pageviews, COUNT(DISTINCT session_hash) AS session_days
+       FROM analytics_events WHERE ${withinRange}`
+    ).bind(...values).first(),
+    env.ANALYTICS_DB.prepare(
+      `SELECT event_date AS day, COUNT(*) AS pageviews, COUNT(DISTINCT session_hash) AS sessions
+       FROM analytics_events WHERE ${withinRange}
+       GROUP BY event_date ORDER BY event_date`
+    ).bind(...values).all(),
+    env.ANALYTICS_DB.prepare(
+      `SELECT path, COUNT(*) AS pageviews, COUNT(DISTINCT session_hash) AS sessions
+       FROM analytics_events WHERE ${withinRange}
+       GROUP BY path ORDER BY pageviews DESC, path ASC LIMIT 10`
+    ).bind(...values).all(),
+    env.ANALYTICS_DB.prepare(
+      `SELECT referrer, COUNT(*) AS visits
+       FROM analytics_events WHERE ${withinRange} AND referrer <> ''
+       GROUP BY referrer ORDER BY visits DESC, referrer ASC LIMIT 10`
+    ).bind(...values).all(),
+    env.ANALYTICS_DB.prepare(
+      `SELECT device, COUNT(*) AS pageviews
+       FROM analytics_events WHERE ${withinRange}
+       GROUP BY device ORDER BY pageviews DESC`
+    ).bind(...values).all()
+  ]);
+
+  return jsonResponse({
+    rangeDays: days,
+    generatedAt: new Date(now).toISOString(),
+    summary: {
+      pageviews: Number(summary?.pageviews || 0),
+      sessionDays: Number(summary?.session_days || 0)
+    },
+    series: series.results || [],
+    topPages: pages.results || [],
+    referrers: referrers.results || [],
+    devices: devices.results || []
+  }, 200, ALLOWED_ORIGIN);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -57,7 +207,7 @@ export default {
         status: 204,
         headers: {
           "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
           "Access-Control-Allow-Headers": "Authorization, Content-Type",
           "Access-Control-Max-Age": "86400",
           "Vary": "Origin"
@@ -66,6 +216,18 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (url.pathname === "/collect") {
+      if (request.method !== "POST") {
+        return jsonResponse({ error: "Method not allowed." }, 405, ALLOWED_ORIGIN);
+      }
+      return collectPageView(request, env);
+    }
+    if (url.pathname === "/analytics") {
+      if (request.method !== "GET") {
+        return jsonResponse({ error: "Method not allowed." }, 405, ALLOWED_ORIGIN);
+      }
+      return readAnalytics(request, env);
+    }
     if (request.method !== "POST" || url.pathname !== "/generate") {
       return jsonResponse({ error: "Not found" }, 404, ALLOWED_ORIGIN);
     }
@@ -215,5 +377,13 @@ export default {
     }
 
     return jsonResponse({ html, model }, 200, ALLOWED_ORIGIN);
+  },
+
+  async scheduled(_controller, env) {
+    if (!env.ANALYTICS_DB) {
+      throw new Error("Analytics storage is not configured.");
+    }
+    const cutoff = Date.now() - ANALYTICS_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    await env.ANALYTICS_DB.prepare("DELETE FROM analytics_events WHERE occurred_at < ?").bind(cutoff).run();
   }
 };

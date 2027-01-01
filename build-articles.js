@@ -928,6 +928,7 @@ ${safeJsonForScript(articleSchema)}
       </div>
     </div>
   </footer>
+  <script src="../../assets/analytics.js" defer></script>
 </body>
 </html>
 `;

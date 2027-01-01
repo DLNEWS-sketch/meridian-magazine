@@ -6,6 +6,11 @@ const env = {
   GEMINI_API_KEY: "test-gemini-key",
   MERIDIAN_AI_ACCESS_TOKEN: "test-access-token"
 };
+const analyticsEnv = {
+  ...env,
+  ANALYTICS_ACCESS_TOKEN: "test-analytics-token",
+  ANALYTICS_HASH_SECRET: "test-hash-secret"
+};
 const origin = "https://dlnews-sketch.github.io";
 
 function makeRequest(body = {}, headers = {}) {
@@ -18,6 +23,18 @@ function makeRequest(body = {}, headers = {}) {
       ...headers
     },
     body: JSON.stringify(body)
+  });
+}
+
+function makeAnalyticsRequest(path, { method = "POST", body, headers = {} } = {}) {
+  return new Request(`https://meridian-magazine.mich11388515.workers.dev${path}`, {
+    method,
+    headers: {
+      Origin: origin,
+      "Content-Type": "text/plain",
+      ...headers
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
   });
 }
 
@@ -119,4 +136,105 @@ test("surfaces finishReason when Gemini returns no usable text", async (t) => {
   const response = await worker.fetch(makeRequest(validPayload), env);
   assert.equal(response.status, 502);
   assert.match((await response.json()).error, /reason: MAX_TOKENS/);
+});
+
+test("records validated page views using a daily hash instead of the browser session ID", async () => {
+  let inserted;
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            run: async () => {
+              inserted = { sql, values };
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+  const sessionId = "e94a56f0-04e7-4e16-a1c8-28091b6f56c4";
+  const response = await worker.fetch(makeAnalyticsRequest("/collect", {
+    body: {
+      sessionId,
+      path: "/meridian-magazine/articles/sample-story/",
+      referrer: "example.com",
+      device: "mobile"
+    }
+  }), { ...analyticsEnv, ANALYTICS_DB: db });
+
+  assert.equal(response.status, 202);
+  assert.deepEqual(await response.json(), { recorded: true });
+  assert.match(inserted.sql, /INSERT INTO analytics_events/);
+  assert.equal(inserted.values[3], "/meridian-magazine/articles/sample-story/");
+  assert.notEqual(inserted.values[2], sessionId);
+  assert.equal(inserted.values[4], "example.com");
+  assert.equal(inserted.values[5], "mobile");
+});
+
+test("rejects analytics paths outside the published site", async () => {
+  let inserted = false;
+  const db = {
+    prepare() {
+      return { bind: () => ({ run: async () => { inserted = true; } }) };
+    }
+  };
+  const response = await worker.fetch(makeAnalyticsRequest("/collect", {
+    body: {
+      sessionId: "e94a56f0-04e7-4e16-a1c8-28091b6f56c4",
+      path: "https://attacker.example/collect",
+      referrer: "",
+      device: "desktop"
+    }
+  }), { ...analyticsEnv, ANALYTICS_DB: db });
+
+  assert.equal(response.status, 400);
+  assert.equal(inserted, false);
+});
+
+test("protects the analytics report with its separate access token", async () => {
+  const response = await worker.fetch(makeAnalyticsRequest("/analytics?days=30", {
+    method: "GET"
+  }), { ...analyticsEnv, ANALYTICS_DB: {} });
+
+  assert.equal(response.status, 401);
+  assert.match((await response.json()).error, /analytics access token/i);
+});
+
+test("returns aggregated analytics for supported date ranges", async () => {
+  const sqlStatements = [];
+  const db = {
+    prepare(sql) {
+      sqlStatements.push(sql);
+      return {
+        bind() {
+          return {
+            first: async () => ({ pageviews: 12, session_days: 8 }),
+            all: async () => ({ results: [{ day: "2027-01-01", pageviews: 12, sessions: 8 }] })
+          };
+        }
+      };
+    }
+  };
+  const response = await worker.fetch(makeAnalyticsRequest("/analytics?days=7", {
+    method: "GET",
+    headers: { Authorization: "Bearer test-analytics-token" }
+  }), { ...analyticsEnv, ANALYTICS_DB: db });
+
+  assert.equal(response.status, 200);
+  const report = await response.json();
+  assert.equal(report.rangeDays, 7);
+  assert.deepEqual(report.summary, { pageviews: 12, sessionDays: 8 });
+  assert.equal(report.series[0].day, "2027-01-01");
+  assert.equal(sqlStatements.length, 5);
+});
+
+test("rejects unsupported analytics ranges", async () => {
+  const response = await worker.fetch(makeAnalyticsRequest("/analytics?days=365", {
+    method: "GET",
+    headers: { Authorization: "Bearer test-analytics-token" }
+  }), { ...analyticsEnv, ANALYTICS_DB: {} });
+
+  assert.equal(response.status, 400);
 });
