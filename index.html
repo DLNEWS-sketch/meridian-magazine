@@ -1136,7 +1136,8 @@
       margin: 0 0 1.45em;
     }
 
-    .article-prose p.lead-para::first-letter {
+    .article-prose p.lead-para::first-letter,
+    .article-prose p.lead::first-letter {
       float: left;
       font-size: 3.7em;
       line-height: 0.82;
@@ -1155,7 +1156,85 @@
       color: var(--ink);
     }
 
-    .article-pullquote {
+    .article-prose h3 {
+      margin: 1.6em 0 0.5em;
+      font-family: var(--serif);
+      font-size: 1.25em;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .article-prose ul,
+    .article-prose ol {
+      margin: 0 0 1.45em;
+      padding-left: 1.4em;
+    }
+
+    .article-prose li {
+      margin: 0.35em 0;
+    }
+
+    .article-prose a {
+      color: var(--pine);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .article-prose a:hover {
+      color: var(--accent);
+    }
+
+    .article-prose hr {
+      border: 0;
+      border-top: 1px solid var(--rule);
+      margin: 2.2em 0;
+    }
+
+    .article-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.8em 0;
+      font-family: var(--sans);
+      font-size: 0.92rem;
+    }
+
+    .article-prose th,
+    .article-prose td {
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      text-align: left;
+    }
+
+    .article-prose th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+    }
+
+    .article-prose pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      border-radius: 4px;
+      background: #1c1f22;
+      color: #f4f1ea;
+      font: 0.88rem/1.55 var(--mono);
+    }
+
+    .article-prose .callout {
+      margin: 1.8em 0;
+      padding: 16px 20px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--pine);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .article-prose iframe {
+      max-width: 100%;
+      border: 0;
+    }
+
+    .article-pullquote,
+    .article-prose blockquote {
       margin: 2em -24px;
       padding: 20px 28px;
       border-left: 3px solid var(--accent);
@@ -1167,16 +1246,86 @@
       color: var(--ink);
     }
 
-    .article-inline-figure {
+    .article-inline-figure,
+    .article-prose figure {
       margin: 2.2em -24px;
     }
 
-    .article-inline-figure img {
+    .article-inline-figure img,
+    .article-prose figure img,
+    .article-prose img {
       width: 100%;
       height: auto;
       display: block;
       border-radius: var(--radius);
       background: var(--surface-warm);
+    }
+
+    .article-prose figcaption {
+      margin: 10px 0 0;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      text-align: right;
+    }
+
+    .article-breadcrumbs {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 22px 0 0;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .article-breadcrumbs ol {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .article-breadcrumbs li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .article-breadcrumbs li + li::before {
+      content: "\203A";
+      color: #a6a298;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .article-breadcrumbs button {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .article-breadcrumbs button:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .article-breadcrumbs li[aria-current="page"] {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    @media (max-width: 760px) {
+      .article-prose blockquote,
+      .article-prose figure {
+        margin: 1.6em 0;
+      }
     }
 
     .article-inline-figure .article-caption {
@@ -1742,6 +1891,7 @@
             <li><button type="button" id="footerSearchBtn">Archive Search</button></li>
             <li><button type="button" id="footerSavedBtn">Saved Reading List</button></li>
             <li><button type="button" id="footerNewsletterBtn">Weekly Newsletter</button></li>
+            <li><a href="./admin/">Post Editor</a></li>
             <li><button type="button" id="footerTopBtn">Back to Top</button></li>
           </ul>
         </div>
@@ -1931,209 +2081,219 @@
          Sample editorial content
          Edit this array to customize headlines, authors, and stories.
          --------------------------------------------------------------- */
+      /* MERIDIAN-ARTICLES-START */
       const ARTICLES = [
         {
-          id: "where-the-game-begins",
-          category: "Sports",
-          title: "Where the Game Really Begins",
-          deck: "Long before stadium lights and transfer headlines, global football is shaped on worn neighborhood pitches by volunteer coaches, taped cones, and the unhurried rhythm of local academies.",
-          author: "Meridian Sports Desk",
-          authorRole: "Sports & Culture Desk",
-          authorBio: "Meridian Sports Desk covers global football culture, grassroots academies, and the communities built around the game.",
-          date: "Dec 31, 2026",
-          readTime: "6 min read",
-          art: "footballHero",
-          caption: "Golden-hour training session on a neighborhood grass pitch, where passing drills begin long before match day.",
-          featured: true,
-          tags: ["Sports", "Football", "Grassroots", "Culture"],
-          body: [
-            { type: "p", lead: true, text: "Every weekend across thousands of cities, the biggest sport on earth shrinks back down to human scale. There are no pitch-side cameras, no LED perimeter boards, and no halftime studio panels—only a bag of slightly scuffed footballs, a chalk touchline fading into dry grass, and a dozen teenagers arguing playfully over whether a shot skimmed the crossbar." },
-            { type: "p", text: "It is easy to think of football primarily as a broadcast spectacle built inside billion-dollar arenas. Yet the styles, rivalries, and instincts that define major tournaments almost always trace back to smaller places: courtyard cages, schoolyards, unpaved coastal fields, and modest grassroots academies that run on repetition and community trust." },
-            { type: "h2", text: "The quiet craft of grassroots coaching" },
-            { type: "p", text: "At the foundation of every neighborhood program is someone who shows up half an hour early with a battered notebook and a crate of orange cones. Before tactics or formations enter the conversation, grassroots coaches teach something more durable: first touch under pressure, scanning the pitch before the ball arrives, and picking up a teammate after a missed pass." },
-            {
-              type: "image",
-              src: "./images/football-coach-drills.jpg",
-              alt: "A grassroots football coach holding a worn tactical notebook and pencil beside a stitched leather ball and training cones on morning grass",
-              caption: "Morning preparation before training: sketched passing triangles, weathered cones, and a dew-damp match ball."
-            },
-            { type: "quote", text: "You can buy better turf and newer shirts, but you cannot rush the thousands of small touches it takes for a young player to feel calm on the ball." },
-            { type: "p", text: "Across West Africa, South America, and Southern Europe alike, the most effective academies share a surprisingly simple philosophy. They prioritize small-sided games over endless laps. When four players share a tight patch of grass with five others, everyone touches the ball constantly, decisions happen every two seconds, and creativity stops being a luxury reserved for the tallest athlete on the pitch." },
-            { type: "h2", text: "A neighborhood gathered along the fence" },
-            { type: "p", text: "By late afternoon, the distinction between training ground and town square disappears. Commuters pause behind the chain-link fence on their walk home. Younger siblings chase stray clearances behind the goalposts. Older players who aged out of the youth squad hang around to officiate five-a-side games until the floodlights click on." },
-            {
-              type: "image",
-              src: "./images/football-dusk-pitch.jpg",
-              alt: "Community football match played under warm floodlights at dusk with local spectators lined up along the sideline fence",
-              caption: "When dusk settles, urban pitches shift into gathering places lit by overhead towers and sideline conversation."
-            },
-            { type: "p", text: "That social gravity explains why football travels so effortlessly across borders and languages. A shared understanding of space, timing, and fair play lets strangers join a match within thirty seconds of arriving in a new city. And even for players who never sign a professional contract, the lessons learned inside those ninety-minute evenings—resilience, composure, and belonging—tend to outlast the final whistle by decades." },
-            { type: "h2", text: "Protecting the spaces that sustain the sport" },
-            { type: "p", text: "As urban land grows scarcer, keeping open public pitches accessible may be the most important investment any football culture can make. Floodlights that stay on past sunset, maintained goal nets, and modest funding for local coaching badges return far more to a city than their line item suggests—nurturing not only the next wave of talent, but a healthier everyday rhythm for the neighborhood around them." }
-          ]
+          "id": "where-the-game-begins",
+          "category": "Sports",
+          "title": "Where the Game Really Begins",
+          "deck": "Long before stadium lights and transfer headlines, global football is shaped on worn neighborhood pitches by volunteer coaches, taped cones, and the unhurried rhythm of local academies.",
+          "author": "Meridian Sports Desk",
+          "authorRole": "Sports \u0026 Culture Desk",
+          "authorBio": "Meridian Sports Desk covers global football culture, grassroots academies, and the communities built around the game.",
+          "date": "Dec 31, 2026",
+          "isoDate": "2026-12-31",
+          "dateModified": "2026-12-31",
+          "readTime": "6 min read",
+          "art": "footballHero",
+          "caption": "Golden-hour training session on a neighborhood grass pitch, where passing drills begin long before match day.",
+          "featured": true,
+          "pick": false,
+          "tags": [
+            "Sports",
+            "Football",
+            "Grassroots",
+            "Culture"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eEvery weekend across thousands of cities, the biggest sport on earth shrinks back down to human scale. There are no pitch-side cameras, no LED perimeter boards, and no halftime studio panels—only a bag of slightly scuffed footballs, a chalk touchline fading into dry grass, and a dozen teenagers arguing playfully over whether a shot skimmed the crossbar.\u003c/p\u003e\n\n\u003cp\u003eIt is easy to think of football primarily as a broadcast spectacle built inside billion-dollar arenas. Yet the styles, rivalries, and instincts that define major tournaments almost always trace back to smaller places: courtyard cages, schoolyards, unpaved coastal fields, and modest grassroots academies that run on repetition and community trust.\u003c/p\u003e\n\n\u003ch2\u003eThe quiet craft of grassroots coaching\u003c/h2\u003e\n\n\u003cp\u003eAt the foundation of every neighborhood program is someone who shows up half an hour early with a battered notebook and a crate of orange cones. Before tactics or formations enter the conversation, grassroots coaches teach something more durable: first touch under pressure, scanning the pitch before the ball arrives, and picking up a teammate after a missed pass.\u003c/p\u003e\n\n\u003cfigure\u003e\n  \u003cimg src=\"./images/football-coach-drills.jpg\" alt=\"A grassroots football coach holding a worn tactical notebook and pencil beside a stitched leather ball and training cones on morning grass\" loading=\"lazy\" /\u003e\n  \u003cfigcaption\u003eMorning preparation before training: sketched passing triangles, weathered cones, and a dew-damp match ball.\u003c/figcaption\u003e\n\u003c/figure\u003e\n\n\u003cblockquote\u003eYou can buy better turf and newer shirts, but you cannot rush the thousands of small touches it takes for a young player to feel calm on the ball.\u003c/blockquote\u003e\n\n\u003cp\u003eAcross West Africa, South America, and Southern Europe alike, the most effective academies share a surprisingly simple philosophy. They prioritize small-sided games over endless laps. When four players share a tight patch of grass with five others, everyone touches the ball constantly, decisions happen every two seconds, and creativity stops being a luxury reserved for the tallest athlete on the pitch.\u003c/p\u003e\n\n\u003ch2\u003eA neighborhood gathered along the fence\u003c/h2\u003e\n\n\u003cp\u003eBy late afternoon, the distinction between training ground and town square disappears. Commuters pause behind the chain-link fence on their walk home. Younger siblings chase stray clearances behind the goalposts. Older players who aged out of the youth squad hang around to officiate five-a-side games until the floodlights click on.\u003c/p\u003e\n\n\u003cfigure\u003e\n  \u003cimg src=\"./images/football-dusk-pitch.jpg\" alt=\"Community football match played under warm floodlights at dusk with local spectators lined up along the sideline fence\" loading=\"lazy\" /\u003e\n  \u003cfigcaption\u003eWhen dusk settles, urban pitches shift into gathering places lit by overhead towers and sideline conversation.\u003c/figcaption\u003e\n\u003c/figure\u003e\n\n\u003cp\u003eThat social gravity explains why football travels so effortlessly across borders and languages. A shared understanding of space, timing, and fair play lets strangers join a match within thirty seconds of arriving in a new city. And even for players who never sign a professional contract, the lessons learned inside those ninety-minute evenings—resilience, composure, and belonging—tend to outlast the final whistle by decades.\u003c/p\u003e\n\n\u003ch2\u003eProtecting the spaces that sustain the sport\u003c/h2\u003e\n\n\u003cp\u003eAs urban land grows scarcer, keeping open public pitches accessible may be the most important investment any football culture can make. Floodlights that stay on past sunset, maintained goal nets, and modest funding for local coaching badges return far more to a city than their line item suggests—nurturing not only the next wave of talent, but a healthier everyday rhythm for the neighborhood around them.\u003c/p\u003e"
         },
         {
-          id: "quiet-architecture",
-          category: "Design",
-          title: "The Return of Quiet Architecture",
-          deck: "Across dense cities, a new generation of architects is trading spectacle for lime plaster, deep eaves, and rooms tuned to the movement of daylight.",
-          author: "Nadia Okafor",
-          authorRole: "Architecture Critic & Contributing Editor",
-          date: "Dec 28, 2026",
-          readTime: "7 min read",
-          art: "architecture",
-          caption: "Afternoon shadows sweeping across a lime-plaster courtyard and deep-set arches.",
-          featured: false,
-          tags: ["Architecture", "Minimalism", "Urban Life", "Craft"],
-          body: [
-            { type: "p", lead: true, text: "Step into almost any memorable public room built before 1930 and you notice the same quality before you notice the ornament: the silence of the light. Rather than flooding every corner with uniform brightness, older builders treated shadow as a structural material." },
-            { type: "p", text: "For much of the past two decades, contemporary architecture chased visual velocity. Glass facades multiplied, cantilevers pushed farther over streets, and buildings were often designed to photograph well from a helicopter before they were tuned for the person standing inside on a humid Tuesday afternoon." },
-            { type: "h2", text: "Designing for temperature and time" },
-            { type: "p", text: "In studios from Lisbon to Lagos to Kyoto, a quieter ethos is gathering momentum. Thick masonry walls store nighttime coolness. Deep verandahs soften midday glare without relying solely on tinted glass. Lime plaster absorbs moisture and ages with a gentle patina that looks better in year ten than on opening day." },
-            { type: "quote", text: "A good room does not announce itself when you walk through the door. It simply lowers your pulse by five beats a minute." },
-            { type: "p", text: "Clients are driving the shift too. After years of open-plan offices and hyper-reflective apartments, people are asking for thresholds again: small entryways that buffer the street, reading alcoves tucked beneath timber beams, and courtyards where wind and rain can be heard directly." },
-            { type: "h2", text: "Repair as a creative act" },
-            { type: "p", text: "Equally striking is the renewed prestige of adaptive reuse. Turning a mid-century warehouse into a neighborhood library or reinforcing a modest family home for a warmer climate demands patience and careful observation. The result is rarely louder than its neighbors—and that, increasingly, is the entire point." }
-          ]
+          "id": "quiet-architecture",
+          "category": "Design",
+          "title": "The Return of Quiet Architecture",
+          "deck": "Across dense cities, a new generation of architects is trading spectacle for lime plaster, deep eaves, and rooms tuned to the movement of daylight.",
+          "author": "Nadia Okafor",
+          "authorRole": "Architecture Critic \u0026 Contributing Editor",
+          "date": "Dec 28, 2026",
+          "isoDate": "2026-12-28",
+          "dateModified": "2026-12-28",
+          "readTime": "7 min read",
+          "art": "architecture",
+          "caption": "Afternoon shadows sweeping across a lime-plaster courtyard and deep-set arches.",
+          "featured": false,
+          "pick": false,
+          "tags": [
+            "Architecture",
+            "Minimalism",
+            "Urban Life",
+            "Craft"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eStep into almost any memorable public room built before 1930 and you notice the same quality before you notice the ornament: the silence of the light. Rather than flooding every corner with uniform brightness, older builders treated shadow as a structural material.\u003c/p\u003e\n\n\u003cp\u003eFor much of the past two decades, contemporary architecture chased visual velocity. Glass facades multiplied, cantilevers pushed farther over streets, and buildings were often designed to photograph well from a helicopter before they were tuned for the person standing inside on a humid Tuesday afternoon.\u003c/p\u003e\n\n\u003ch2\u003eDesigning for temperature and time\u003c/h2\u003e\n\n\u003cp\u003eIn studios from Lisbon to Lagos to Kyoto, a quieter ethos is gathering momentum. Thick masonry walls store nighttime coolness. Deep verandahs soften midday glare without relying solely on tinted glass. Lime plaster absorbs moisture and ages with a gentle patina that looks better in year ten than on opening day.\u003c/p\u003e\n\n\u003cblockquote\u003eA good room does not announce itself when you walk through the door. It simply lowers your pulse by five beats a minute.\u003c/blockquote\u003e\n\n\u003cp\u003eClients are driving the shift too. After years of open-plan offices and hyper-reflective apartments, people are asking for thresholds again: small entryways that buffer the street, reading alcoves tucked beneath timber beams, and courtyards where wind and rain can be heard directly.\u003c/p\u003e\n\n\u003ch2\u003eRepair as a creative act\u003c/h2\u003e\n\n\u003cp\u003eEqually striking is the renewed prestige of adaptive reuse. Turning a mid-century warehouse into a neighborhood library or reinforcing a modest family home for a warmer climate demands patience and careful observation. The result is rarely louder than its neighbors—and that, increasingly, is the entire point.\u003c/p\u003e"
         },
         {
-          id: "analog-revival",
-          category: "Culture",
-          title: "Why We Still Reach for Physical Media",
-          deck: "In an era of infinite streams, the deliberate friction of vinyl sleeves, paperbacks, and printed journals is quietly winning people back.",
-          author: "Tomas Lindholm",
-          authorRole: "Culture Correspondent",
-          date: "Dec 24, 2026",
-          readTime: "6 min read",
-          art: "analog",
-          caption: "A wooden turntable and well-worn record sleeves catching late-afternoon window light.",
-          pick: true,
-          tags: ["Culture", "Music", "Print", "Attention"],
-          body: [
-            { type: "p", lead: true, text: "Nobody puts on a record because it is convenient. You have to slide the sleeve from the shelf, hold the disc by its edges, brush away dust, and lower the needle carefully into the lead-in groove. Twenty minutes later, the room goes quiet and you have to get up to flip the side." },
-            { type: "p", text: "Yet that small sequence of constraints turns background noise into an event. When a whole album is free and frictionless, skipping becomes a reflex. When changing a track takes ten seconds of deliberate motion, you tend to listen all the way through to the song you didn't realize you needed." },
-            { type: "quote", text: "Friction is not always a design flaw. Sometimes it is the exact boundary that gives an experience its shape." },
-            { type: "p", text: "The same quiet shift is visible in independent bookstores and print magazines. Readers are not abandoning digital tools; they are partitioning their lives. Work and quick lookups stay on glass. Leisure, curiosity, and memory increasingly migrate back to objects that cannot notify you while you hold them." }
-          ]
+          "id": "analog-revival",
+          "category": "Culture",
+          "title": "Why We Still Reach for Physical Media",
+          "deck": "In an era of infinite streams, the deliberate friction of vinyl sleeves, paperbacks, and printed journals is quietly winning people back.",
+          "author": "Tomas Lindholm",
+          "authorRole": "Culture Correspondent",
+          "date": "Dec 24, 2026",
+          "isoDate": "2026-12-24",
+          "dateModified": "2026-12-24",
+          "readTime": "6 min read",
+          "art": "analog",
+          "caption": "A wooden turntable and well-worn record sleeves catching late-afternoon window light.",
+          "featured": false,
+          "pick": true,
+          "tags": [
+            "Culture",
+            "Music",
+            "Print",
+            "Attention"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eNobody puts on a record because it is convenient. You have to slide the sleeve from the shelf, hold the disc by its edges, brush away dust, and lower the needle carefully into the lead-in groove. Twenty minutes later, the room goes quiet and you have to get up to flip the side.\u003c/p\u003e\n\n\u003cp\u003eYet that small sequence of constraints turns background noise into an event. When a whole album is free and frictionless, skipping becomes a reflex. When changing a track takes ten seconds of deliberate motion, you tend to listen all the way through to the song you didn't realize you needed.\u003c/p\u003e\n\n\u003cblockquote\u003eFriction is not always a design flaw. Sometimes it is the exact boundary that gives an experience its shape.\u003c/blockquote\u003e\n\n\u003cp\u003eThe same quiet shift is visible in independent bookstores and print magazines. Readers are not abandoning digital tools; they are partitioning their lives. Work and quick lookups stay on glass. Leisure, curiosity, and memory increasingly migrate back to objects that cannot notify you while you hold them.\u003c/p\u003e"
         },
         {
-          id: "coastal-cartography",
-          category: "Travel",
-          title: "Walking the Atlantic Rim Without a Schedule",
-          deck: "Five days tracing weathered headlands, tidal footpaths, and harbor towns where ferries dictate the pace of conversation.",
-          author: "Elena Morales",
-          authorRole: "Senior Travel Writer",
-          date: "Dec 21, 2026",
-          readTime: "8 min read",
-          art: "cartography",
-          caption: "Illustration: Coastal contour lines along the western headland.",
-          pick: true,
-          tags: ["Travel", "Geography", "Slow Travel", "Walking"],
-          body: [
-            { type: "p", lead: true, text: "The best way to learn a coastline is to arrive with a folded paper map and no reservation for dinner. Along the outer headlands, weather rearranges itineraries faster than any app can recalculate them." },
-            { type: "p", text: "Morning starts damp and silver, with salt mist clinging to stone walls and gulls wheeling over empty slipways. By eleven, the clouds part just long enough to reveal the geometry of the bay below—granite ledges, ochre sandbars, and a whitewashed beacon marking the turn toward the next cove." },
-            { type: "h2", text: "Conversations at ferry speed" },
-            { type: "p", text: "When the only way across an inlet leaves twice a day, strangers inevitably talk. A retired boatbuilder sketches shortcuts around the muddy bend; two cyclists compare wind forecasts over tin mugs of tea. The destination matters less than the texture of the waiting." },
-            { type: "quote", text: "Maps show you where the road ends. Walking shows you how much happens just beyond the edge of the page." }
-          ]
+          "id": "coastal-cartography",
+          "category": "Travel",
+          "title": "Walking the Atlantic Rim Without a Schedule",
+          "deck": "Five days tracing weathered headlands, tidal footpaths, and harbor towns where ferries dictate the pace of conversation.",
+          "author": "Elena Morales",
+          "authorRole": "Senior Travel Writer",
+          "date": "Dec 21, 2026",
+          "isoDate": "2026-12-21",
+          "dateModified": "2026-12-21",
+          "readTime": "8 min read",
+          "art": "cartography",
+          "caption": "Illustration: Coastal contour lines along the western headland.",
+          "featured": false,
+          "pick": true,
+          "tags": [
+            "Travel",
+            "Geography",
+            "Slow Travel",
+            "Walking"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eThe best way to learn a coastline is to arrive with a folded paper map and no reservation for dinner. Along the outer headlands, weather rearranges itineraries faster than any app can recalculate them.\u003c/p\u003e\n\n\u003cp\u003eMorning starts damp and silver, with salt mist clinging to stone walls and gulls wheeling over empty slipways. By eleven, the clouds part just long enough to reveal the geometry of the bay below—granite ledges, ochre sandbars, and a whitewashed beacon marking the turn toward the next cove.\u003c/p\u003e\n\n\u003ch2\u003eConversations at ferry speed\u003c/h2\u003e\n\n\u003cp\u003eWhen the only way across an inlet leaves twice a day, strangers inevitably talk. A retired boatbuilder sketches shortcuts around the muddy bend; two cyclists compare wind forecasts over tin mugs of tea. The destination matters less than the texture of the waiting.\u003c/p\u003e\n\n\u003cblockquote\u003eMaps show you where the road ends. Walking shows you how much happens just beyond the edge of the page.\u003c/blockquote\u003e"
         },
         {
-          id: "the-slow-web",
-          category: "Technology",
-          title: "Designing Software That Respects the Reader",
-          deck: "Small personal sites, plain HTML, and calm publishing tools are proving that the web still works best when it stays out of the way.",
-          author: "David Chen",
-          authorRole: "Technology Editor",
-          date: "Dec 18, 2026",
-          readTime: "5 min read",
-          art: "slowweb",
-          caption: "A quiet desk where uncluttered tools leave room for reading and long-form thought.",
-          pick: true,
-          tags: ["Technology", "Web Design", "Publishing", "Software"],
-          body: [
-            { type: "p", lead: true, text: "Open an independent website written with care and you feel the difference immediately. The page loads before your finger lifts from the trackpad. Paragraphs sit comfortably at sixty-five characters per line. Nothing slides across the screen to ask for a rating before you have read the first sentence." },
-            { type: "p", text: "Simplicity is not nostalgia; it is engineering discipline. Choosing clear typography, semantic markup, and modest stylesheets ensures that an essay published today remains fast, legible, and resilient a decade from now—long after the latest framework hype has cycled past." },
-            { type: "quote", text: "Speed is a form of hospitality. A page that loads instantaneously tells the reader their time is valued." },
-            { type: "p", text: "As feeds grow noisier, readers are bookmarking individual publications again. They want direct relationships with editors, RSS feeds that never hide a post, and web pages that feel closer to a well-printed pamphlet than a slot machine." }
-          ]
+          "id": "the-slow-web",
+          "category": "Technology",
+          "title": "Designing Software That Respects the Reader",
+          "deck": "Small personal sites, plain HTML, and calm publishing tools are proving that the web still works best when it stays out of the way.",
+          "author": "David Chen",
+          "authorRole": "Technology Editor",
+          "date": "Dec 18, 2026",
+          "isoDate": "2026-12-18",
+          "dateModified": "2026-12-18",
+          "readTime": "5 min read",
+          "art": "slowweb",
+          "caption": "A quiet desk where uncluttered tools leave room for reading and long-form thought.",
+          "featured": false,
+          "pick": true,
+          "tags": [
+            "Technology",
+            "Web Design",
+            "Publishing",
+            "Software"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eOpen an independent website written with care and you feel the difference immediately. The page loads before your finger lifts from the trackpad. Paragraphs sit comfortably at sixty-five characters per line. Nothing slides across the screen to ask for a rating before you have read the first sentence.\u003c/p\u003e\n\n\u003cp\u003eSimplicity is not nostalgia; it is engineering discipline. Choosing clear typography, semantic markup, and modest stylesheets ensures that an essay published today remains fast, legible, and resilient a decade from now—long after the latest framework hype has cycled past.\u003c/p\u003e\n\n\u003cblockquote\u003eSpeed is a form of hospitality. A page that loads instantaneously tells the reader their time is valued.\u003c/blockquote\u003e\n\n\u003cp\u003eAs feeds grow noisier, readers are bookmarking individual publications again. They want direct relationships with editors, RSS feeds that never hide a post, and web pages that feel closer to a well-printed pamphlet than a slot machine.\u003c/p\u003e"
         },
         {
-          id: "botanical-archives",
-          category: "Science",
-          title: "What Century-Old Herbaria Reveal Today",
-          deck: "Pressed leaves and handwritten margins from Victorian field notebooks are helping modern ecologists track subtle shifts in flowering seasons.",
-          author: "Dr. Amara Mensah",
-          authorRole: "Science Contributor",
-          date: "Dec 14, 2026",
-          readTime: "6 min read",
-          art: "botanical",
-          caption: "Illustration: Herbarium specimen sheet and catalog notes.",
-          tags: ["Science", "Botany", "Climate", "Archives"],
-          body: [
-            { type: "p", lead: true, text: "Tucked inside cedar cabinets in museums and university basements sit millions of flattened plants glued to cotton rag paper. Each sheet carries a date, a location, and a brief note penciled in by a collector who had no way of knowing how valuable that timestamp would become." },
-            { type: "p", text: "Today, digitization teams are photographing entire collections at high resolution. By comparing specimen flowering dates from 1890 with field surveys taken in the same valleys this spring, researchers can reconstruct ecological baselines across more than a century." },
-            { type: "h2", text: "Small notes, long horizons" },
-            { type: "p", text: "Sometimes the most useful clue sits in the margin: a remark about an unusually dry April, or a drawing of a pollinator perched beside the stem. Science advances on breakthroughs, yes, but it endures on patient record-keeping." }
-          ]
+          "id": "botanical-archives",
+          "category": "Science",
+          "title": "What Century-Old Herbaria Reveal Today",
+          "deck": "Pressed leaves and handwritten margins from Victorian field notebooks are helping modern ecologists track subtle shifts in flowering seasons.",
+          "author": "Dr. Amara Mensah",
+          "authorRole": "Science Contributor",
+          "date": "Dec 14, 2026",
+          "isoDate": "2026-12-14",
+          "dateModified": "2026-12-14",
+          "readTime": "6 min read",
+          "art": "botanical",
+          "caption": "Illustration: Herbarium specimen sheet and catalog notes.",
+          "featured": false,
+          "pick": false,
+          "tags": [
+            "Science",
+            "Botany",
+            "Climate",
+            "Archives"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eTucked inside cedar cabinets in museums and university basements sit millions of flattened plants glued to cotton rag paper. Each sheet carries a date, a location, and a brief note penciled in by a collector who had no way of knowing how valuable that timestamp would become.\u003c/p\u003e\n\n\u003cp\u003eToday, digitization teams are photographing entire collections at high resolution. By comparing specimen flowering dates from 1890 with field surveys taken in the same valleys this spring, researchers can reconstruct ecological baselines across more than a century.\u003c/p\u003e\n\n\u003ch2\u003eSmall notes, long horizons\u003c/h2\u003e\n\n\u003cp\u003eSometimes the most useful clue sits in the margin: a remark about an unusually dry April, or a drawing of a pollinator perched beside the stem. Science advances on breakthroughs, yes, but it endures on patient record-keeping.\u003c/p\u003e"
         },
         {
-          id: "notes-on-silence",
-          category: "Essays",
-          title: "A Short Field Guide to Doing Nothing",
-          deck: "Why unstructured hours are not wasted time, and how protecting a sliver of boredom restores sharper creative judgment.",
-          author: "Claire Bennett",
-          authorRole: "Essayist",
-          date: "Dec 10, 2026",
-          readTime: "7 min read",
-          art: "silence",
-          caption: "Illustration: Dusk light reflected across undisturbed water.",
-          essayFeature: true,
-          tags: ["Essays", "Creativity", "Philosophy", "Rest"],
-          body: [
-            { type: "p", lead: true, text: "Most good ideas arrive awkwardly—midway through washing dishes, waiting for a train, or staring out a window while the kettle climbs toward a boil. Almost none arrive during the forty-fifth minute of a densely booked productivity sprint." },
-            { type: "p", text: "We treat empty stretches of the afternoon like leaks in a schedule, quick to plug them with podcasts, messages, or endless scrolls. Yet the brain performs vital maintenance when it slips off task: stitching half-formed observations together, discarding trivial anxieties, and surfacing connections that deliberate effort tends to overlook." },
-            { type: "quote", text: "Rest is not the reward waiting after the real work finishes; it is part of the soil in which careful thinking takes root." },
-            { type: "p", text: "Start small. Leave your phone in another room during a twenty-minute walk. Drink your morning coffee before glancing at headlines. It feels mildly restless for the first five minutes—and then, unexpectedly, the room widens." }
-          ]
+          "id": "notes-on-silence",
+          "category": "Essays",
+          "title": "A Short Field Guide to Doing Nothing",
+          "deck": "Why unstructured hours are not wasted time, and how protecting a sliver of boredom restores sharper creative judgment.",
+          "author": "Claire Bennett",
+          "authorRole": "Essayist",
+          "date": "Dec 10, 2026",
+          "isoDate": "2026-12-10",
+          "dateModified": "2026-12-10",
+          "readTime": "7 min read",
+          "art": "silence",
+          "caption": "Illustration: Dusk light reflected across undisturbed water.",
+          "featured": false,
+          "pick": false,
+          "essayFeature": true,
+          "tags": [
+            "Essays",
+            "Creativity",
+            "Philosophy",
+            "Rest"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eMost good ideas arrive awkwardly—midway through washing dishes, waiting for a train, or staring out a window while the kettle climbs toward a boil. Almost none arrive during the forty-fifth minute of a densely booked productivity sprint.\u003c/p\u003e\n\n\u003cp\u003eWe treat empty stretches of the afternoon like leaks in a schedule, quick to plug them with podcasts, messages, or endless scrolls. Yet the brain performs vital maintenance when it slips off task: stitching half-formed observations together, discarding trivial anxieties, and surfacing connections that deliberate effort tends to overlook.\u003c/p\u003e\n\n\u003cblockquote\u003eRest is not the reward waiting after the real work finishes; it is part of the soil in which careful thinking takes root.\u003c/blockquote\u003e\n\n\u003cp\u003eStart small. Leave your phone in another room during a twenty-minute walk. Drink your morning coffee before glancing at headlines. It feels mildly restless for the first five minutes—and then, unexpectedly, the room widens.\u003c/p\u003e"
         },
         {
-          id: "city-lighting-dusk",
-          category: "Design",
-          title: "The Warmth Problem in Modern Cities",
-          deck: "How municipal lighting designers are swapping harsh blue-white streetlamps for gentler amber fixtures that respect night skies.",
-          author: "Henrik Solberg",
-          authorRole: "Urban Design Reporter",
-          date: "Dec 06, 2026",
-          readTime: "5 min read",
-          art: "duskcity",
-          caption: "Illustration: Dusk skyline illuminated by warm amber windows.",
-          tags: ["Design", "Cities", "Lighting", "Sustainability"],
-          body: [
-            { type: "p", lead: true, text: "Walk down two neighboring avenues after sunset and notice how quickly your mood shifts. Under crisp blue-white glare, every storefront feels exposed and hurried. Under shielded, warm-toned lamps, brickwork softens, faces look natural, and the street regains its evening calm." },
-            { type: "p", text: "Early LED retrofits prioritized efficiency above color quality, washing neighborhoods in sterile midday light at midnight. Now a growing wave of cities is specifying warmer color temperatures and downward-directed optics that keep sidewalks clearly lit without scattering haze into the sky above." },
-            { type: "p", text: "The payoff goes beyond aesthetics: migratory birds navigate more safely, residents sleep better behind thinner curtains, and the constellations quietly reappear above the rooftops." }
-          ]
+          "id": "city-lighting-dusk",
+          "category": "Design",
+          "title": "The Warmth Problem in Modern Cities",
+          "deck": "How municipal lighting designers are swapping harsh blue-white streetlamps for gentler amber fixtures that respect night skies.",
+          "author": "Henrik Solberg",
+          "authorRole": "Urban Design Reporter",
+          "date": "Dec 06, 2026",
+          "isoDate": "2026-12-06",
+          "dateModified": "2026-12-06",
+          "readTime": "5 min read",
+          "art": "duskcity",
+          "caption": "Illustration: Dusk skyline illuminated by warm amber windows.",
+          "featured": false,
+          "pick": false,
+          "tags": [
+            "Design",
+            "Cities",
+            "Lighting",
+            "Sustainability"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eWalk down two neighboring avenues after sunset and notice how quickly your mood shifts. Under crisp blue-white glare, every storefront feels exposed and hurried. Under shielded, warm-toned lamps, brickwork softens, faces look natural, and the street regains its evening calm.\u003c/p\u003e\n\n\u003cp\u003eEarly LED retrofits prioritized efficiency above color quality, washing neighborhoods in sterile midday light at midnight. Now a growing wave of cities is specifying warmer color temperatures and downward-directed optics that keep sidewalks clearly lit without scattering haze into the sky above.\u003c/p\u003e\n\n\u003cp\u003eThe payoff goes beyond aesthetics: migratory birds navigate more safely, residents sleep better behind thinner curtains, and the constellations quietly reappear above the rooftops.\u003c/p\u003e"
         },
         {
-          id: "kitchen-rhythms",
-          category: "Culture",
-          title: "Objects That Outlast the Season",
-          deck: "Notes from a ceramicist's studio on weight, balance, and why the mugs we reach for every morning rarely look like display pieces.",
-          author: "Maya Patel",
-          authorRole: "Features Writer",
-          date: "Dec 02, 2026",
-          readTime: "6 min read",
-          art: "ceramics",
-          caption: "Illustration: Hand-thrown stoneware vessels resting in afternoon light.",
-          tags: ["Culture", "Craft", "Ceramics", "Everyday Objects"],
-          body: [
-            { type: "p", lead: true, text: "Open any kitchen cupboard and there is usually one mug everyone silently favors. Its glaze may be slightly uneven and its handle barely wide enough for three fingers, yet it balances effortlessly and cools tea to the exact temperature you prefer." },
-            { type: "p", text: "Utility leaves honest fingerprints. Well-made everyday objects improve through handling: wooden spoons deepen in tone, linen softens after a dozen washes, cast iron earns a satin sheen. Unlike gadgets engineered for yearly replacement, they invite continuity." },
-            { type: "quote", text: "Beauty lasts longest when it is tested against Tuesday morning, not just placed behind glass." },
-            { type: "p", text: "When choosing what to keep on a shelf, the simplest test is tactile: does it feel better in the hand after a year of ordinary use than it did the day you bought it?" }
-          ]
+          "id": "kitchen-rhythms",
+          "category": "Culture",
+          "title": "Objects That Outlast the Season",
+          "deck": "Notes from a ceramicist's studio on weight, balance, and why the mugs we reach for every morning rarely look like display pieces.",
+          "author": "Maya Patel",
+          "authorRole": "Features Writer",
+          "date": "Dec 02, 2026",
+          "isoDate": "2026-12-02",
+          "dateModified": "2026-12-02",
+          "readTime": "6 min read",
+          "art": "ceramics",
+          "caption": "Illustration: Hand-thrown stoneware vessels resting in afternoon light.",
+          "featured": false,
+          "pick": false,
+          "tags": [
+            "Culture",
+            "Craft",
+            "Ceramics",
+            "Everyday Objects"
+          ],
+          "bodyHtml": "\u003cp class=\"lead\"\u003eOpen any kitchen cupboard and there is usually one mug everyone silently favors. Its glaze may be slightly uneven and its handle barely wide enough for three fingers, yet it balances effortlessly and cools tea to the exact temperature you prefer.\u003c/p\u003e\n\n\u003cp\u003eUtility leaves honest fingerprints. Well-made everyday objects improve through handling: wooden spoons deepen in tone, linen softens after a dozen washes, cast iron earns a satin sheen. Unlike gadgets engineered for yearly replacement, they invite continuity.\u003c/p\u003e\n\n\u003cblockquote\u003eBeauty lasts longest when it is tested against Tuesday morning, not just placed behind glass.\u003c/blockquote\u003e\n\n\u003cp\u003eWhen choosing what to keep on a shelf, the simplest test is tactile: does it feel better in the hand after a year of ordinary use than it did the day you bought it?\u003c/p\u003e"
         }
       ];
+      /* MERIDIAN-ARTICLES-END */
 
       /* ---------------------------------------------------------------
          State & persistence
@@ -2141,9 +2301,26 @@
       const STORAGE_KEY = "meridian_saved_articles_v1";
       const SITE_URL = "https://dlnews-sketch.github.io/meridian-magazine/";
       const SITE_PATH = new URL(SITE_URL).pathname;
+      const ASSET_BASE = window.location.pathname.includes("/articles/")
+        ? new URL(SITE_PATH, window.location.origin).href
+        : new URL("./", window.location.href).href;
+      const BASE_PATH = new URL(ASSET_BASE).pathname;
+
+      function resolveAssetUrl(src) {
+        if (!src) return "";
+        if (/^(?:https?:|data:|blob:|\/)/i.test(src)) return src;
+        return new URL(String(src).replace(/^\.\//, ""), ASSET_BASE).href;
+      }
+
+      function resolveHtmlRelativeUrls(html) {
+        return String(html || "").replace(
+          /(\b(?:src|href)\s*=\s*["'])(\.\/(?:images|icons|articles|admin)\/[^"']+)(["'])/gi,
+          (_, prefix, relPath, suffix) => `${prefix}${resolveAssetUrl(relPath)}${suffix}`
+        );
+      }
 
       function getArticleUrl(id) {
-        return new URL(`articles/${encodeURIComponent(id)}/`, SITE_URL).pathname;
+        return new URL(`articles/${encodeURIComponent(id)}/`, ASSET_BASE).pathname;
       }
 
       function getArticleIdFromLocation() {
@@ -2268,15 +2445,25 @@
         `;
       }
 
+      function getCoverMarkup(story) {
+        if (story && story.art && ARTWORKS[story.art]) return resolveHtmlRelativeUrls(ARTWORKS[story.art]);
+        if (story && story.image) {
+          const alt = story.imageAlt || story.caption || story.title || "";
+          return `<img src="${escapeHtml(resolveAssetUrl(story.image))}" alt="${escapeHtml(alt)}" loading="lazy" />`;
+        }
+        return "";
+      }
+
       /* ---------------------------------------------------------------
          Renderers
          --------------------------------------------------------------- */
       function renderLeadStory() {
         const lead = ARTICLES.find((a) => a.featured) || ARTICLES[0];
+        if (!lead) return;
         const saved = isSaved(lead.id);
         els.leadStoryContainer.innerHTML = `
           <article class="lead-story story-trigger" data-article-id="${lead.id}" tabindex="0" role="link" aria-label="Read ${escapeHtml(lead.title)}">
-            <div class="art-frame">${ARTWORKS[lead.art] || ""}</div>
+            <div class="art-frame">${getCoverMarkup(lead)}</div>
             <span class="kicker">${escapeHtml(lead.category)}</span>
             <h1 class="lead-story__headline">${escapeHtml(lead.title)}</h1>
             <p class="lead-story__deck">${escapeHtml(lead.deck)}</p>
@@ -2326,7 +2513,7 @@
         const saved = isSaved(story.id);
         return `
           <article class="story-card story-trigger" data-article-id="${story.id}" tabindex="0" role="link" aria-label="Read ${escapeHtml(story.title)}">
-            <div class="art-frame">${ARTWORKS[story.art] || ""}</div>
+            <div class="art-frame">${getCoverMarkup(story)}</div>
             <div class="story-card__body">
               <div class="story-card__meta-top">
                 <span class="kicker">${escapeHtml(story.category)}</span>
@@ -2386,7 +2573,7 @@
         els.featuredEssayContainer.innerHTML = `
           <div class="essay-band__grid story-trigger" data-article-id="${essay.id}" tabindex="0" role="link" aria-label="Read essay ${escapeHtml(essay.title)}">
             <div class="essay-band__art">
-              <div class="art-frame">${ARTWORKS[essay.art] || ""}</div>
+              <div class="art-frame">${getCoverMarkup(essay)}</div>
             </div>
             <div>
               <span class="kicker">Featured Essay &middot; ${escapeHtml(essay.category)}</span>
@@ -2490,27 +2677,45 @@
         els.readingProgress.classList.add("is-active");
         document.title = `${story.title} — Meridian`;
 
-        const bodyHtml = story.body
-          .map((block) => {
-            if (block.type === "h2") return `<h2>${escapeHtml(block.text)}</h2>`;
-            if (block.type === "quote") return `<blockquote class="article-pullquote">&ldquo;${escapeHtml(block.text)}&rdquo;</blockquote>`;
-            if (block.type === "image") {
-              return `
-                <figure class="article-inline-figure">
-                  <img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || block.caption || "")}" loading="lazy" />
-                  ${block.caption ? `<figcaption class="article-caption">${escapeHtml(block.caption)}</figcaption>` : ""}
-                </figure>
-              `;
-            }
-            return `<p class="${block.lead ? "lead-para" : ""}">${escapeHtml(block.text)}</p>`;
-          })
-          .join("");
+        const bodyHtml = typeof story.bodyHtml === "string" && story.bodyHtml.trim().length > 0
+          ? resolveHtmlRelativeUrls(story.bodyHtml)
+          : (story.body || [])
+              .map((block) => {
+                if (block.type === "h2") return `<h2>${escapeHtml(block.text)}</h2>`;
+                if (block.type === "quote") return `<blockquote class="article-pullquote">&ldquo;${escapeHtml(block.text)}&rdquo;</blockquote>`;
+                if (block.type === "image") {
+                  return `
+                    <figure class="article-inline-figure">
+                      <img src="${escapeHtml(resolveAssetUrl(block.src))}" alt="${escapeHtml(block.alt || block.caption || "")}" loading="lazy" />
+                      ${block.caption ? `<figcaption class="article-caption">${escapeHtml(block.caption)}</figcaption>` : ""}
+                    </figure>
+                  `;
+                }
+                return `<p class="${block.lead ? "lead-para" : ""}">${escapeHtml(block.text)}</p>`;
+              })
+              .join("");
 
         const related = ARTICLES.filter((a) => a.id !== story.id)
           .sort((a, b) => (b.category === story.category ? 1 : 0) - (a.category === story.category ? 1 : 0))
           .slice(0, 3);
 
+        const coverMarkup = getCoverMarkup(story);
+        const heroHtml = coverMarkup
+          ? `<figure class="article-hero">
+            <div class="art-frame">${coverMarkup}</div>
+            ${story.caption ? `<figcaption class="article-caption">${escapeHtml(story.caption)}</figcaption>` : ""}
+          </figure>`
+          : "";
+
         els.readerContent.innerHTML = `
+          <nav class="article-breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li><button type="button" data-reset-all="true">Home</button></li>
+              <li><button type="button" data-footer-cat="${escapeHtml(story.category)}">${escapeHtml(story.category)}</button></li>
+              <li aria-current="page">${escapeHtml(story.title)}</li>
+            </ol>
+          </nav>
+
           <header class="article-header">
             <span class="kicker">${escapeHtml(story.category)}</span>
             <h1 class="article-title">${escapeHtml(story.title)}</h1>
@@ -2524,10 +2729,7 @@
             </div>
           </header>
 
-          <figure class="article-hero">
-            <div class="art-frame">${ARTWORKS[story.art] || ""}</div>
-            <figcaption class="article-caption">${escapeHtml(story.caption)}</figcaption>
-          </figure>
+          ${heroHtml}
 
           <div class="article-prose" id="articleProse">
             ${bodyHtml}
@@ -2564,7 +2766,7 @@
 
       function closeArticle() {
         if (getArticleIdFromLocation()) {
-          window.history.pushState(null, "", SITE_PATH);
+          window.history.pushState(null, "", BASE_PATH);
         }
         state.activeArticleId = null;
         els.readerView.classList.remove("is-active");
@@ -2892,16 +3094,32 @@
       /* ---------------------------------------------------------------
          Boot
          --------------------------------------------------------------- */
+      const mastheadEl = document.getElementById("mastheadHome");
+      if (mastheadEl) mastheadEl.href = ASSET_BASE;
+      document.querySelectorAll('a[href="./admin/"]').forEach((a) => {
+        a.href = resolveAssetUrl("./admin/");
+      });
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]').forEach((link) => {
+        const href = link.getAttribute("href");
+        if (href && href.startsWith("./")) link.href = resolveAssetUrl(href);
+      });
       renderHome();
       renderBookmarkBadge();
+      const bootParams = new URLSearchParams(window.location.search);
+      const initialCategory = bootParams.get("category");
       const initialArticleId = getArticleIdFromLocation();
       if (ARTICLES.some((article) => article.id === initialArticleId)) {
-        if (new URLSearchParams(window.location.search).has("article")) {
+        if (bootParams.has("article")) {
           window.history.replaceState(null, "", getArticleUrl(initialArticleId));
         }
         openArticle(initialArticleId, { updateUrl: false });
       } else if (initialArticleId) {
-        window.history.replaceState(null, "", SITE_PATH);
+        window.history.replaceState(null, "", BASE_PATH);
+      } else if (initialCategory) {
+        const matchedBtn = [...document.querySelectorAll(".cat-btn")].find(
+          (btn) => btn.dataset.category.toLowerCase() === initialCategory.toLowerCase()
+        );
+        if (matchedBtn) setCategory(matchedBtn.dataset.category);
       }
 
       /* ---------------------------------------------------------------

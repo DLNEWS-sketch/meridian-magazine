@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Meridian Studio — Post Editor</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fafaf7;
+      --surface: #ffffff;
+      --surface-warm: #f2efe8;
+      --surface-subtle: #f6f4ef;
+      --ink: #16181a;
+      --ink-secondary: #4c5158;
+      --ink-muted: #6c727a;
+      --rule: #e3dfd6;
+      --rule-strong: #1c1f22;
+      --accent: #b84a2f;
+      --accent-hover: #9a3c25;
+      --accent-soft: #f6eae6;
+      --pine: #244c44;
+      --pine-soft: #e7f0ee;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --warn: #b54708;
+      --warn-soft: #fffaeb;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 6px;
+      --shadow: 0 10px 30px rgba(22, 24, 26, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--pine); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 250, 247, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .studio-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--pine-soft);
+      color: var(--pine);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-warm);
+      padding: 4px;
+      border-radius: 8px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-chip:hover { border-color: var(--ink-secondary); }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .status-chip.is-connected .status-dot { background: #16a34a; }
+    .status-chip.is-connected { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--ink-secondary); text-decoration: none; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-pine {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #fff;
+    }
+    .btn-pine:hover { background: #1b3a34; }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecdca;
+      background: var(--danger-soft);
+    }
+    .btn-danger:hover { border-color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    /* Main Layout */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    .view { display: none; }
+    .view.is-active { display: block; }
+
+    /* Notice Banner */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 0.9rem;
+    }
+    .banner.is-warn { background: var(--warn-soft); border-color: #fedf89; color: #7a2e0e; }
+    .banner.is-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .banner.is-error { background: var(--danger-soft); border-color: #fecdca; color: var(--danger); }
+
+    /* Posts List View */
+    .posts-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .posts-toolbar h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 0.92rem;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .post-card:hover {
+      border-color: #c8c2b6;
+      box-shadow: 0 6px 18px rgba(22, 24, 26, 0.05);
+    }
+    .post-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-warm);
+      color: var(--ink-secondary);
+    }
+    .badge-featured { background: var(--accent-soft); color: var(--accent); }
+    .badge-pick { background: var(--pine-soft); color: var(--pine); }
+    .post-card h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      line-height: 1.28;
+    }
+    .post-card-deck {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.86rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .post-card-meta {
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      margin-top: auto;
+    }
+    .post-card-actions {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+    }
+
+    /* Editor View (Blogger-style 2-column layout) */
+    .editor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+    .editor-main {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .title-input {
+      width: 100%;
+      border: 0;
+      border-bottom: 2px solid var(--rule);
+      background: transparent;
+      padding: 8px 2px 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    .title-input:focus { outline: none; border-bottom-color: var(--accent); }
+    .editor-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .mode-btn {
+      border: 0;
+      background: var(--surface);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .mode-btn + .mode-btn { border-left: 1px solid var(--rule); }
+    .mode-btn.is-active { background: var(--ink); color: #fff; }
+    .draft-status { font-size: 0.78rem; color: var(--ink-muted); }
+
+    /* HTML Formatting Toolbar */
+    .html-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 8px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--surface-subtle);
+    }
+    .tool-btn {
+      padding: 5px 9px;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Workspace panes */
+    .editor-panes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .editor-panes.mode-split {
+      grid-template-columns: 1fr 1fr;
+    }
+    .editor-panes.mode-html .preview-pane { display: none; }
+    .editor-panes.mode-preview .code-pane { display: none; }
+
+    .code-textarea {
+      width: 100%;
+      min-height: 500px;
+      padding: 14px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: #1b1e23;
+      color: #f3f0e8;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      resize: vertical;
+      tab-size: 2;
+    }
+    .code-textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+    .preview-pane {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--paper);
+      padding: 20px;
+      min-height: 500px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
+    .preview-crumb {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      font-family: var(--sans);
+    }
+    .preview-crumb span { color: var(--ink); font-weight: 600; }
+    .preview-article { font-family: var(--serif); line-height: 1.72; }
+    .preview-article h1 { margin: 8px 0 10px; font-size: 1.85rem; line-height: 1.15; }
+    .preview-deck { color: var(--ink-secondary); margin: 0 0 12px; font-size: 1.02rem; }
+    .preview-byline { font-family: var(--sans); font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 16px; }
+    .preview-hero img, .preview-hero svg { width: 100%; height: auto; border-radius: 3px; display: block; }
+    .preview-hero figcaption { font-family: var(--sans); font-size: 0.78rem; color: var(--ink-muted); margin-top: 6px; }
+    .preview-body { margin-top: 18px; }
+    .preview-body p.lead::first-letter { float: left; font-size: 3em; line-height: 0.85; font-weight: 700; margin: 0.08em 0.14em 0 0; color: var(--accent); }
+    .preview-body h2 { margin: 1.6em 0 0.5em; font-size: 1.4rem; }
+    .preview-body h3 { margin: 1.3em 0 0.4em; font-size: 1.18rem; }
+    .preview-body blockquote { margin: 1.4em 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); font-style: italic; font-size: 1.15rem; }
+    .preview-body img { max-width: 100%; height: auto; border-radius: 3px; display: block; }
+    .preview-body figcaption { font-family: var(--sans); font-size: 0.78rem; color: var(--ink-muted); margin-top: 5px; }
+    .preview-body table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.88rem; }
+    .preview-body th, .preview-body td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; }
+    .preview-body th { background: var(--surface-warm); }
+    .preview-body .callout { padding: 14px 16px; background: var(--surface-warm); border-left: 3px solid var(--pine); }
+    .preview-body pre { padding: 12px; background: #1c1f22; color: #f4f1ea; overflow-x: auto; border-radius: 4px; font-size: 0.82rem; }
+
+    /* Right Settings Sidebar */
+    .editor-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-secondary);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field-hint { font-size: 0.74rem; color: var(--ink-muted); }
+    .counter-good { color: #166534; font-weight: 700; }
+    .counter-warn { color: #b54708; font-weight: 700; }
+    .publish-stack { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .publish-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* Google SERP Preview */
+    .serp-box {
+      padding: 12px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: #fff;
+      font-family: Arial, sans-serif;
+    }
+    .serp-url { font-size: 0.74rem; color: #202124; margin-bottom: 3px; word-break: break-all; }
+    .serp-title { font-size: 0.98rem; color: #1a0dab; font-weight: 500; line-height: 1.3; margin: 0 0 4px; }
+    .serp-desc { font-size: 0.78rem; color: #4d5156; line-height: 1.42; margin: 0; }
+
+    .cover-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .cover-thumb img, .cover-thumb svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Guide View */
+    .guide-card {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 26px;
+    }
+    .guide-card h1 { font-family: var(--serif); margin-top: 0; }
+    .guide-card h2 { font-family: var(--serif); font-size: 1.3rem; margin-top: 1.6em; }
+    .guide-card pre {
+      background: #1b1e23;
+      color: #f3f0e8;
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+    }
+    .guide-card ol, .guide-card ul { padding-left: 1.3em; }
+    .guide-card li { margin: 0.45em 0; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(22, 24, 26, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 10px;
+    }
+    .modal-header h2 { margin: 0; font-family: var(--serif); font-size: 1.4rem; }
+    .steps-box {
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .steps-box ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .steps-box li { margin: 4px 0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 80;
+    }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .editor-layout { grid-template-columns: 1fr; }
+      .editor-panes.mode-split { grid-template-columns: 1fr; }
+      .code-textarea { min-height: 360px; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner { padding: 10px 12px; }
+      .container { padding: 14px 12px 48px; }
+      .editor-main { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="../">Meridian</a>
+        <span class="studio-badge">Studio</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Studio navigation">
+        <button class="tab-btn is-active" type="button" data-tab="posts">Posts</button>
+        <button class="tab-btn" type="button" data-tab="editor">Editor</button>
+        <button class="tab-btn" type="button" data-tab="guide">How to Post</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="connectBtn" class="status-chip" type="button" title="Configure GitHub connection">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connectLabel">Connect GitHub</span>
+        </button>
+        <a class="btn btn-sm" href="../" target="_blank" rel="noopener">View Site &nearr;</a>
+        <button id="newPostTopBtn" class="btn btn-primary btn-sm" type="button">+ New Post</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalBanner" class="banner" style="display:none;"></div>
+
+    <!-- Posts Dashboard View -->
+    <section id="view-posts" class="view is-active" aria-label="All Posts">
+      <div class="posts-toolbar">
+        <h1>Your Posts <span id="postCountBadge" style="font-family:var(--sans); font-size:0.9rem; color:var(--ink-muted); font-weight:500;"></span></h1>
+        <div class="filter-row">
+          <input id="postsSearch" class="input" type="search" placeholder="Search posts..." style="width:220px;" />
+          <select id="postsCategoryFilter" class="select" style="width:160px;">
+            <option value="All">All Categories</option>
+          </select>
+          <button id="refreshPostsBtn" class="btn" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <div id="connectHintBanner" class="banner is-warn" style="display:none;">
+        <div>
+          <strong>One-time setup needed for direct publishing.</strong>
+          Connect your free GitHub token once to publish, edit, and delete posts directly from this browser — or write in the Editor and use <em>Download .html</em> to upload manually on GitHub.
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" id="bannerConnectBtn">Connect GitHub</button>
+      </div>
+
+      <div id="postsGrid" class="posts-grid"></div>
+    </section>
+
+    <!-- HTML Post Editor View -->
+    <section id="view-editor" class="view" aria-label="HTML Post Editor">
+      <div class="editor-layout">
+        <div class="editor-main">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="editorModeTitle" class="kicker">New HTML Article</span>
+            <span id="draftStatus" class="draft-status">Auto-saved locally</span>
+          </div>
+
+          <input id="postTitle" class="title-input" type="text" placeholder="Enter your article headline..." autocomplete="off" />
+
+          <div class="editor-mode-bar">
+            <div class="mode-switch" role="group" aria-label="Editor view mode">
+              <button class="mode-btn is-active" type="button" data-mode="html">HTML</button>
+              <button class="mode-btn" type="button" data-mode="split">Split</button>
+              <button class="mode-btn" type="button" data-mode="preview">Preview</button>
+            </div>
+            <button id="clearEditorBtn" class="btn btn-sm" type="button">Start Blank</button>
+          </div>
+
+          <div class="html-toolbar" role="toolbar" aria-label="HTML formatting buttons">
+            <button class="tool-btn" type="button" data-insert="lead">Lead P</button>
+            <button class="tool-btn" type="button" data-insert="p">&lt;p&gt;</button>
+            <button class="tool-btn" type="button" data-insert="h2">H2</button>
+            <button class="tool-btn" type="button" data-insert="h3">H3</button>
+            <button class="tool-btn" type="button" data-insert="strong"><strong>B</strong></button>
+            <button class="tool-btn" type="button" data-insert="em"><em>I</em></button>
+            <button class="tool-btn" type="button" data-insert="link">Link</button>
+            <button class="tool-btn" type="button" data-insert="quote">Quote</button>
+            <button class="tool-btn" type="button" data-insert="ul">List</button>
+            <button class="tool-btn" type="button" data-insert="ol">1. List</button>
+            <button class="tool-btn" type="button" id="inlineImageBtn">+ Image</button>
+            <button class="tool-btn" type="button" data-insert="callout">Callout</button>
+            <button class="tool-btn" type="button" data-insert="table">Table</button>
+            <button class="tool-btn" type="button" data-insert="hr">Divider</button>
+          </div>
+          <input id="inlineImageInput" type="file" accept="image/*" hidden />
+
+          <div id="editorPanes" class="editor-panes mode-html">
+            <div class="code-pane">
+              <textarea id="postHtml" class="code-textarea" spellcheck="true" placeholder='<p class="lead">Start writing your HTML article here...</p>
+
+<h2>Section Heading</h2>
+<p>Write paragraphs, add links, lists, tables, images, or quotes using the toolbar above.</p>'></textarea>
+            </div>
+            <div class="preview-pane">
+              <div class="preview-crumb">Home &rsaquo; <span id="prevCat">Sports</span> &rsaquo; <span id="prevTitleCrumb">Article Title</span></div>
+              <article class="preview-article">
+                <div class="kicker" id="prevKicker">Sports</div>
+                <h1 id="prevTitle">Your Article Headline</h1>
+                <p class="preview-deck" id="prevDeck">Your summary description appears here.</p>
+                <p class="preview-byline" id="prevByline">Meridian Editorial Desk &middot; Jan 01, 2027 &middot; 1 min read</p>
+                <figure id="prevHero" class="preview-hero" style="display:none;"></figure>
+                <div id="prevBody" class="preview-body"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Settings Sidebar -->
+        <aside class="editor-sidebar" aria-label="Post settings">
+          <div class="panel">
+            <h2 class="panel-title">Publish</h2>
+            <div class="publish-stack">
+              <button id="publishBtn" class="btn btn-primary" type="button">Publish to GitHub</button>
+              <div class="publish-row">
+                <button id="downloadHtmlBtn" class="btn btn-sm" type="button">Download .html</button>
+                <button id="copyHtmlBtn" class="btn btn-sm" type="button">Copy .html</button>
+              </div>
+              <button id="deletePostBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">Delete This Post</button>
+            </div>
+            <p class="field-hint" style="margin:0;">Every published post automatically gets Google breadcrumbs, Article schema, OG preview tags, and a sitemap entry (~1 min after publish).</p>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">Google Search &amp; Breadcrumb Preview</h2>
+            <div class="serp-box">
+              <div id="serpUrl" class="serp-url">dlnews-sketch.github.io &rsaquo; meridian-magazine &rsaquo; Sports</div>
+              <div id="serpTitle" class="serp-title">Your Article Headline — Meridian Magazine</div>
+              <p id="serpDesc" class="serp-desc">Write a clear 120–160 character summary so Google displays a strong snippet under your article link.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">Post Details</h2>
+            <div class="field">
+              <label for="postCategory">Category</label>
+              <select id="postCategory" class="select">
+                <option value="Sports">Sports</option>
+                <option value="Design">Design</option>
+                <option value="Culture">Culture</option>
+                <option value="Technology">Technology</option>
+                <option value="Science">Science</option>
+                <option value="Travel">Travel</option>
+                <option value="Essays">Essays</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="postSlug">URL Slug <button id="regenSlugBtn" type="button" class="btn btn-sm" style="padding:1px 6px; font-size:0.7rem;">Auto</button></label>
+              <input id="postSlug" class="input" type="text" placeholder="my-article-title" />
+              <span class="field-hint">Live URL: <code>articles/<span id="slugPreview">my-article-title</span>/</code></span>
+            </div>
+            <div class="field">
+              <label for="postDeck">Meta Description / Deck <span id="deckCounter" class="counter-warn">0/160</span></label>
+              <textarea id="postDeck" class="textarea" rows="3" placeholder="Short summary shown on the homepage and in Google search results..."></textarea>
+            </div>
+            <div class="field">
+              <label for="postTags">Tags (comma-separated)</label>
+              <input id="postTags" class="input" type="text" placeholder="Sports, Football, Opinion" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">Author &amp; Date</h2>
+            <div class="field">
+              <label for="postAuthor">Author Name</label>
+              <input id="postAuthor" class="input" type="text" value="Meridian Editorial Desk" />
+            </div>
+            <div class="field">
+              <label for="postAuthorRole">Author Role</label>
+              <input id="postAuthorRole" class="input" type="text" value="Contributing Writer" />
+            </div>
+            <div class="publish-row">
+              <div class="field">
+                <label for="postDate">Publish Date</label>
+                <input id="postDate" class="input" type="date" />
+              </div>
+              <div class="field">
+                <label for="postReadTime">Read Time</label>
+                <input id="postReadTime" class="input" type="text" placeholder="Auto" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">Cover Image</h2>
+            <div id="coverThumb" class="cover-thumb">No cover image selected</div>
+            <button id="uploadCoverBtn" class="btn btn-pine btn-sm" type="button">Upload Photo from Device</button>
+            <input id="coverFileInput" type="file" accept="image/*" hidden />
+            <div class="field">
+              <label for="existingCoverSelect">Or pick an existing cover / illustration</label>
+              <select id="existingCoverSelect" class="select">
+                <option value="">— None —</option>
+                <optgroup label="Built-in Illustrations &amp; Photos">
+                  <option value="art:footballHero">Football Academy Hero (Photo)</option>
+                  <option value="art:architecture">Architecture Courtyard (Photo)</option>
+                  <option value="art:analog">Analog Vinyl Desk (Photo)</option>
+                  <option value="art:slowweb">Slow Web Writing Desk (Photo)</option>
+                  <option value="art:cartography">Coastal Map (SVG)</option>
+                  <option value="art:botanical">Botanical Archive (SVG)</option>
+                  <option value="art:silence">Still Water Twilight (SVG)</option>
+                  <option value="art:duskcity">Dusk City Skyline (SVG)</option>
+                  <option value="art:ceramics">Ceramics Still Life (SVG)</option>
+                </optgroup>
+                <optgroup label="Other Images">
+                  <option value="img:./images/football-coach-drills.jpg">Football Coach Drills</option>
+                  <option value="img:./images/football-dusk-pitch.jpg">Football Dusk Pitch</option>
+                  <option value="img:./images/og-cover.jpg">Meridian OG Cover</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="field">
+              <label for="postImageUrl">Or paste image URL</label>
+              <input id="postImageUrl" class="input" type="text" placeholder="./images/my-cover.jpg or https://..." />
+            </div>
+            <div class="field">
+              <label for="postImageAlt">Image Alt Text (Google SEO)</label>
+              <input id="postImageAlt" class="input" type="text" placeholder="Describe what is in the photo..." />
+            </div>
+            <div class="field">
+              <label for="postCaption">Photo Caption</label>
+              <input id="postCaption" class="input" type="text" placeholder="Optional caption under the cover image" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel-title">Placement</h2>
+            <label class="checkbox-row">
+              <input id="postFeatured" type="checkbox" />
+              <span>Lead Featured Story (homepage hero)</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="postPick" type="checkbox" />
+              <span>Editors' Pick</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="postEssayFeature" type="checkbox" />
+              <span>Featured Essay band</span>
+            </label>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How to Post Guide View -->
+    <section id="view-guide" class="view" aria-label="How to Post Guide">
+      <div class="guide-card">
+        <h1>How to Publish Articles (100% Free Forever)</h1>
+        <p>You never need an AI assistant or paid subscription to post on <strong>Meridian Magazine</strong>. Every post is simply an HTML file saved inside the <code>posts/</code> folder of your GitHub repository.</p>
+
+        <h2>Method 1: Use This Studio (Like Blogger)</h2>
+        <ol>
+          <li>Click <strong>Connect GitHub</strong> at the top right and paste your free fine-grained GitHub token once (it stays saved only on your device).</li>
+          <li>Click <strong>+ New Post</strong>, write or paste your HTML article (use <strong>Split</strong> or <strong>Preview</strong> to see how it looks), and fill out the details on the right.</li>
+          <li>Upload a cover photo straight from your phone or computer — it automatically shrinks large photos so it uploads fast.</li>
+          <li>Click <strong>Publish to GitHub</strong>. GitHub Actions automatically builds:
+            <ul>
+              <li>Your static page at <code>/articles/your-slug/</code></li>
+              <li>Visible breadcrumbs: <code>Home &rsaquo; Category &rsaquo; Post Title</code></li>
+              <li>Google <code>BreadcrumbList</code> &amp; <code>Article</code> JSON-LD structured data</li>
+              <li>Updated homepage card, search index, Open Graph preview, and <code>sitemap.xml</code></li>
+            </ul>
+          </li>
+          <li>Your new post goes live in about <strong>1 minute</strong>!</li>
+        </ol>
+
+        <h2>Method 2: Post Directly on GitHub.com (No Token Needed)</h2>
+        <ol>
+          <li>Write your article here in the Editor and click <strong>Download .html</strong> (or <strong>Copy .html</strong>).</li>
+          <li>Open <a href="https://github.com/DLNEWS-sketch/meridian-magazine/tree/main/posts" target="_blank" rel="noopener">github.com/DLNEWS-sketch/meridian-magazine/tree/main/posts</a>.</li>
+          <li>Click <strong>Add file &rarr; Create new file</strong> (or <strong>Upload files</strong>), name it <code>your-slug.html</code>, paste/upload, and click <strong>Commit changes</strong>.</li>
+          <li>GitHub Actions handles everything else automatically!</li>
+        </ol>
+
+        <h2>Example Post File Format</h2>
+        <pre>&lt;!--MERIDIAN-META
+{
+  "id": "my-first-self-post",
+  "title": "My First Self-Published Article",
+  "category": "Sports",
+  "deck": "Short summary for Google search and homepage cards.",
+  "author": "Your Name",
+  "date": "Jan 02, 2027",
+  "image": "./images/football-academy-hero.jpg",
+  "imageAlt": "Players training at golden hour",
+  "caption": "Optional caption below the image.",
+  "featured": false,
+  "pick": false,
+  "tags": ["Sports", "Football"]
+}
+MERIDIAN-META--&gt;
+
+&lt;p class="lead"&gt;Your opening paragraph with a drop cap...&lt;/p&gt;
+&lt;h2&gt;A Subheading&lt;/h2&gt;
+&lt;p&gt;Write any clean HTML you like here.&lt;/p&gt;</pre>
+
+        <h2>Tip for Faster Google Indexing</h2>
+        <p>Your <code>sitemap.xml</code> now updates automatically with every post's <code>&lt;lastmod&gt;</code> date and every article includes <code>BreadcrumbList</code> + <code>Article</code> schema. After publishing an important article, you can optionally paste its URL into <strong>Google Search Console &rarr; URL Inspection &rarr; Request Indexing</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- GitHub Connection Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Connect to GitHub</h2>
+        <button id="closeSettingsBtn" class="btn btn-sm" type="button">&times;</button>
+      </div>
+
+      <div class="steps-box">
+        <strong>Get your free GitHub token (takes ~1 minute):</strong>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+          <li>Token name: <code>Meridian Studio</code> · Expiration: choose e.g. 90 days or 1 year.</li>
+          <li>Under <strong>Repository access</strong>, pick <strong>Only select repositories</strong> &rarr; <code>meridian-magazine</code>.</li>
+          <li>Under <strong>Permissions &rarr; Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+          <li>Click <strong>Generate token</strong>, copy it, and paste it below.</li>
+        </ol>
+      </div>
+
+      <div class="field">
+        <label for="cfgToken">Personal Access Token</label>
+        <input id="cfgToken" class="input" type="password" placeholder="github_pat_..." autocomplete="off" />
+        <span class="field-hint">Stored only in this browser. Never uploaded or shared anywhere except <code>api.github.com</code>.</span>
+      </div>
+
+      <div class="publish-row">
+        <div class="field">
+          <label for="cfgOwner">Owner</label>
+          <input id="cfgOwner" class="input" type="text" value="DLNEWS-sketch" />
+        </div>
+        <div class="field">
+          <label for="cfgRepo">Repository</label>
+          <input id="cfgRepo" class="input" type="text" value="meridian-magazine" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cfgBranch">Branch</label>
+        <input id="cfgBranch" class="input" type="text" value="main" />
+      </div>
+
+      <label class="checkbox-row">
+        <input id="cfgPersist" type="checkbox" checked />
+        <span>Remember token on this device (uncheck on shared computers)</span>
+      </label>
+
+      <div id="settingsStatus" class="field-hint"></div>
+
+      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--rule);">
+        <button id="disconnectBtn" class="btn btn-danger btn-sm" type="button">Disconnect</button>
+        <div style="display:flex; gap:8px;">
+          <button id="cancelSettingsBtn" class="btn btn-sm" type="button">Cancel</button>
+          <button id="saveSettingsBtn" class="btn btn-primary btn-sm" type="button">Save &amp; Test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Delete Post?</h2>
+        <button id="closeDeleteBtn" class="btn btn-sm" type="button">&times;</button>
+      </div>
+      <p id="deleteModalText" style="margin:0; font-size:0.92rem; color:var(--ink-secondary);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid var(--rule);">
+        <button id="cancelDeleteBtn" class="btn btn-sm" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger btn-sm" type="button">Yes, Delete Post</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SITE_URL = "https://dlnews-sketch.github.io/meridian-magazine/";
+      const CFG_KEY = "meridian_studio_cfg_v1";
+      const DRAFT_KEY = "meridian_studio_draft_v1";
+
+      const BUILTIN_ART_LABELS = {
+        footballHero: "../images/football-academy-hero.jpg",
+        architecture: "../images/architecture-cover.jpg",
+        analog: "../images/analog-cover.jpg",
+        slowweb: "../images/slowweb-cover.jpg",
+        cartography: "../images/article-previews/coastal-cartography.svg",
+        botanical: "../images/article-previews/botanical-archives.svg",
+        silence: "../images/article-previews/notes-on-silence.svg",
+        duskcity: "../images/article-previews/city-lighting-dusk.svg",
+        ceramics: "../images/article-previews/kitchen-rhythms.svg"
+      };
+
+      const state = {
+        cfg: loadConfig(),
+        posts: [],
+        editingOriginalId: null,
+        editingSha: null,
+        slugManuallyEdited: false,
+        pendingCoverFile: null, // { base64, name, previewUrl }
+        deleteTarget: null,
+        draftTimer: null,
+        toastTimer: null
+      };
+
+      const els = {
+        globalBanner: document.getElementById("globalBanner"),
+        connectBtn: document.getElementById("connectBtn"),
+        connectLabel: document.getElementById("connectLabel"),
+        connectHintBanner: document.getElementById("connectHintBanner"),
+        bannerConnectBtn: document.getElementById("bannerConnectBtn"),
+        newPostTopBtn: document.getElementById("newPostTopBtn"),
+        postsGrid: document.getElementById("postsGrid"),
+        postCountBadge: document.getElementById("postCountBadge"),
+        postsSearch: document.getElementById("postsSearch"),
+        postsCategoryFilter: document.getElementById("postsCategoryFilter"),
+        refreshPostsBtn: document.getElementById("refreshPostsBtn"),
+
+        editorModeTitle: document.getElementById("editorModeTitle"),
+        draftStatus: document.getElementById("draftStatus"),
+        postTitle: document.getElementById("postTitle"),
+        postHtml: document.getElementById("postHtml"),
+        editorPanes: document.getElementById("editorPanes"),
+        clearEditorBtn: document.getElementById("clearEditorBtn"),
+        inlineImageBtn: document.getElementById("inlineImageBtn"),
+        inlineImageInput: document.getElementById("inlineImageInput"),
+
+        postCategory: document.getElementById("postCategory"),
+        postSlug: document.getElementById("postSlug"),
+        slugPreview: document.getElementById("slugPreview"),
+        regenSlugBtn: document.getElementById("regenSlugBtn"),
+        postDeck: document.getElementById("postDeck"),
+        deckCounter: document.getElementById("deckCounter"),
+        postTags: document.getElementById("postTags"),
+        postAuthor: document.getElementById("postAuthor"),
+        postAuthorRole: document.getElementById("postAuthorRole"),
+        postDate: document.getElementById("postDate"),
+        postReadTime: document.getElementById("postReadTime"),
+        coverThumb: document.getElementById("coverThumb"),
+        uploadCoverBtn: document.getElementById("uploadCoverBtn"),
+        coverFileInput: document.getElementById("coverFileInput"),
+        existingCoverSelect: document.getElementById("existingCoverSelect"),
+        postImageUrl: document.getElementById("postImageUrl"),
+        postImageAlt: document.getElementById("postImageAlt"),
+        postCaption: document.getElementById("postCaption"),
+        postFeatured: document.getElementById("postFeatured"),
+        postPick: document.getElementById("postPick"),
+        postEssayFeature: document.getElementById("postEssayFeature"),
+
+        publishBtn: document.getElementById("publishBtn"),
+        downloadHtmlBtn: document.getElementById("downloadHtmlBtn"),
+        copyHtmlBtn: document.getElementById("copyHtmlBtn"),
+        deletePostBtn: document.getElementById("deletePostBtn"),
+
+        prevCat: document.getElementById("prevCat"),
+        prevTitleCrumb: document.getElementById("prevTitleCrumb"),
+        prevKicker: document.getElementById("prevKicker"),
+        prevTitle: document.getElementById("prevTitle"),
+        prevDeck: document.getElementById("prevDeck"),
+        prevByline: document.getElementById("prevByline"),
+        prevHero: document.getElementById("prevHero"),
+        prevBody: document.getElementById("prevBody"),
+        serpUrl: document.getElementById("serpUrl"),
+        serpTitle: document.getElementById("serpTitle"),
+        serpDesc: document.getElementById("serpDesc"),
+
+        settingsModal: document.getElementById("settingsModal"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        cancelSettingsBtn: document.getElementById("cancelSettingsBtn"),
+        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+        disconnectBtn: document.getElementById("disconnectBtn"),
+        cfgToken: document.getElementById("cfgToken"),
+        cfgOwner: document.getElementById("cfgOwner"),
+        cfgRepo: document.getElementById("cfgRepo"),
+        cfgBranch: document.getElementById("cfgBranch"),
+        cfgPersist: document.getElementById("cfgPersist"),
+        settingsStatus: document.getElementById("settingsStatus"),
+
+        deleteModal: document.getElementById("deleteModal"),
+        deleteModalText: document.getElementById("deleteModalText"),
+        closeDeleteBtn: document.getElementById("closeDeleteBtn"),
+        cancelDeleteBtn: document.getElementById("cancelDeleteBtn"),
+        confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
+
+        toast: document.getElementById("toast")
+      };
+
+      function loadConfig() {
+        const defaults = { owner: "DLNEWS-sketch", repo: "meridian-magazine", branch: "main", token: "", persist: true };
+        try {
+          const fromLocal = localStorage.getItem(CFG_KEY);
+          if (fromLocal) return { ...defaults, ...JSON.parse(fromLocal), persist: true };
+          const fromSession = sessionStorage.getItem(CFG_KEY);
+          if (fromSession) return { ...defaults, ...JSON.parse(fromSession), persist: false };
+        } catch {}
+        return defaults;
+      }
+
+      function saveConfig(cfg) {
+        state.cfg = cfg;
+        try {
+          localStorage.removeItem(CFG_KEY);
+          sessionStorage.removeItem(CFG_KEY);
+          const store = cfg.persist ? localStorage : sessionStorage;
+          store.setItem(CFG_KEY, JSON.stringify(cfg));
+        } catch {}
+        updateConnectionUI();
+      }
+
+      function isConnected() {
+        return Boolean(state.cfg.token && state.cfg.owner && state.cfg.repo);
+      }
+
+      function updateConnectionUI() {
+        const connected = isConnected();
+        els.connectBtn.classList.toggle("is-connected", connected);
+        els.connectLabel.textContent = connected ? `GitHub: ${state.cfg.repo}` : "Connect GitHub";
+        els.connectHintBanner.style.display = connected ? "none" : "flex";
+        els.publishBtn.textContent = state.editingOriginalId ? "Update on GitHub" : "Publish to GitHub";
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("is-visible");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => els.toast.classList.remove("is-visible"), 2800);
+      }
+
+      function showBanner(html, type = "") {
+        els.globalBanner.className = `banner ${type ? "is-" + type : ""}`;
+        els.globalBanner.innerHTML = html;
+        els.globalBanner.style.display = "flex";
+      }
+
+      function hideBanner() {
+        els.globalBanner.style.display = "none";
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[c]);
+      }
+
+      function slugify(value) {
+        return String(value || "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 80);
+      }
+
+      function stripTags(html) {
+        return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function estimateReadTime(html) {
+        const words = stripTags(html).split(/\s+/).filter(Boolean).length;
+        return `${Math.max(1, Math.round(words / 200))} min read`;
+      }
+
+      function todayIso() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function formatDisplayDate(isoDate) {
+        const d = new Date(`${isoDate || todayIso()}T00:00:00Z`);
+        if (Number.isNaN(d.getTime())) return isoDate || "";
+        return d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" });
+      }
+
+      // UTF-8 safe Base64 helpers for GitHub Contents API
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const binary = atob(String(b64 || "").replace(/\s/g, ""));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function apiBase() {
+        return `https://api.github.com/repos/${encodeURIComponent(state.cfg.owner)}/${encodeURIComponent(state.cfg.repo)}`;
+      }
+
+      async function ghRequest(endpoint, options = {}) {
+        const headers = {
+          Accept: "application/vnd.github+json",
+          ...(state.cfg.token ? { Authorization: `Bearer ${state.cfg.token}` } : {}),
+          ...(options.headers || {})
+        };
+        const res = await fetch(`${apiBase()}${endpoint}`, { ...options, headers });
+        if (!res.ok) {
+          let detail = `${res.status} ${res.statusText}`;
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.message) detail = errJson.message;
+          } catch {}
+          const err = new Error(detail);
+          err.status = res.status;
+          throw err;
+        }
+        return res.status === 204 ? null : res.json();
+      }
+
+      function switchTab(name) {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === name));
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("is-active", v.id === `view-${name}`));
+        if (name === "editor") updatePreview();
+      }
+
+      function parsePostContent(raw, fallbackId = "") {
+        const metaMatch = raw.match(/<!--\s*MERIDIAN-META\s*([\s\S]*?)\s*MERIDIAN-META\s*-->/i);
+        let meta = {};
+        let bodyHtml = raw;
+        if (metaMatch) {
+          meta = JSON.parse(metaMatch[1].trim());
+          bodyHtml = raw.slice(metaMatch.index + metaMatch[0].length).trim();
+        }
+        const id = slugify(meta.id || fallbackId);
+        return { meta: { ...meta, id }, bodyHtml };
+      }
+
+      function resolvePreviewImg(src) {
+        if (!src) return "";
+        if (src.startsWith("./")) return `../${src.slice(2)}`;
+        return src;
+      }
+
+      function getCurrentCoverSpec() {
+        if (state.pendingCoverFile) {
+          return { previewUrl: state.pendingCoverFile.previewUrl, art: "", image: "" };
+        }
+        const sel = els.existingCoverSelect.value;
+        if (sel.startsWith("art:")) {
+          const artKey = sel.slice(4);
+          return { previewUrl: BUILTIN_ART_LABELS[artKey] || "", art: artKey, image: "" };
+        }
+        if (sel.startsWith("img:")) {
+          const imgPath = sel.slice(4);
+          return { previewUrl: resolvePreviewImg(imgPath), art: "", image: imgPath };
+        }
+        const customUrl = els.postImageUrl.value.trim();
+        if (customUrl) {
+          return { previewUrl: resolvePreviewImg(customUrl), art: "", image: customUrl };
+        }
+        return { previewUrl: "", art: "", image: "" };
+      }
+
+      function buildMetaObject() {
+        const id = slugify(els.postSlug.value || els.postTitle.value);
+        const isoDate = els.postDate.value || todayIso();
+        const bodyHtml = els.postHtml.value.trim();
+        const cover = getCurrentCoverSpec();
+        const tags = els.postTags.value.split(",").map((t) => t.trim()).filter(Boolean);
+
+        const meta = {
+          id,
+          title: els.postTitle.value.trim() || "Untitled Post",
+          category: els.postCategory.value,
+          deck: els.postDeck.value.trim(),
+          author: els.postAuthor.value.trim() || "Meridian Editorial Desk",
+          authorRole: els.postAuthorRole.value.trim() || "Contributing Writer",
+          date: formatDisplayDate(isoDate),
+          isoDate,
+          readTime: els.postReadTime.value.trim() || estimateReadTime(bodyHtml),
+          ...(cover.art ? { art: cover.art } : {}),
+          ...(cover.image ? { image: cover.image } : {}),
+          ...(els.postImageAlt.value.trim() ? { imageAlt: els.postImageAlt.value.trim() } : {}),
+          caption: els.postCaption.value.trim(),
+          featured: els.postFeatured.checked,
+          pick: els.postPick.checked,
+          ...(els.postEssayFeature.checked ? { essayFeature: true } : {}),
+          tags: tags.length ? tags : [els.postCategory.value]
+        };
+        return meta;
+      }
+
+      function buildPostFileContent(metaOverride = null) {
+        const meta = metaOverride || buildMetaObject();
+        const bodyHtml = els.postHtml.value.trim();
+        return `<!--MERIDIAN-META\n${JSON.stringify(meta, null, 2)}\nMERIDIAN-META-->\n\n${bodyHtml}\n`;
+      }
+
+      function updatePreview() {
+        const title = els.postTitle.value.trim() || "Your Article Headline";
+        const cat = els.postCategory.value || "Sports";
+        const deck = els.postDeck.value.trim() || stripTags(els.postHtml.value).slice(0, 155);
+        const slug = slugify(els.postSlug.value || els.postTitle.value) || "my-article-title";
+        const author = els.postAuthor.value.trim() || "Meridian Editorial Desk";
+        const isoDate = els.postDate.value || todayIso();
+        const readTime = els.postReadTime.value.trim() || estimateReadTime(els.postHtml.value);
+
+        els.slugPreview.textContent = slug;
+        els.prevCat.textContent = cat;
+        els.prevTitleCrumb.textContent = title;
+        els.prevKicker.textContent = cat;
+        els.prevTitle.textContent = title;
+        els.prevDeck.textContent = deck || "Your summary description appears here.";
+        els.prevByline.textContent = `${author} · ${formatDisplayDate(isoDate)} · ${readTime}`;
+
+        // Meta description counter
+        const len = els.postDeck.value.trim().length;
+        els.deckCounter.textContent = `${len}/160`;
+        els.deckCounter.className = len >= 100 && len <= 165 ? "counter-good" : "counter-warn";
+
+        // Google SERP preview
+        els.serpUrl.textContent = `dlnews-sketch.github.io › meridian-magazine › ${cat} › ${slug}`;
+        els.serpTitle.textContent = `${title} — Meridian Magazine`;
+        els.serpDesc.textContent = deck || "Write a clear 120–160 character summary so Google displays a strong snippet under your article link.";
+
+        // Cover preview
+        const cover = getCurrentCoverSpec();
+        if (cover.previewUrl) {
+          els.coverThumb.innerHTML = `<img src="${escapeHtml(cover.previewUrl)}" alt="" />`;
+          els.prevHero.style.display = "";
+          els.prevHero.innerHTML = `<img src="${escapeHtml(cover.previewUrl)}" alt="${escapeHtml(els.postImageAlt.value || title)}" />${els.postCaption.value.trim() ? `<figcaption>${escapeHtml(els.postCaption.value.trim())}</figcaption>` : ""}`;
+        } else {
+          els.coverThumb.textContent = "No cover image selected";
+          els.prevHero.style.display = "none";
+          els.prevHero.innerHTML = "";
+        }
+
+        // Rewrite ./images/ to ../images/ for preview inside /admin/
+        const previewBody = els.postHtml.value.replace(
+          /(\bsrc\s*=\s*["'])\.\/(images\/[^"']+)(["'])/gi,
+          "$1../$2$3"
+        );
+        els.prevBody.innerHTML = previewBody || "<p style='color:#6c727a;font-style:italic;'>Start typing HTML to see your live preview...</p>";
+      }
+
+      function scheduleDraftSave() {
+        updatePreview();
+        clearTimeout(state.draftTimer);
+        state.draftTimer = setTimeout(() => {
+          if (state.editingOriginalId) return; // Don't overwrite new-post draft while editing existing
+          try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({
+              title: els.postTitle.value,
+              slug: els.postSlug.value,
+              category: els.postCategory.value,
+              deck: els.postDeck.value,
+              tags: els.postTags.value,
+              author: els.postAuthor.value,
+              authorRole: els.postAuthorRole.value,
+              date: els.postDate.value,
+              readTime: els.postReadTime.value,
+              existingCover: els.existingCoverSelect.value,
+              imageUrl: els.postImageUrl.value,
+              imageAlt: els.postImageAlt.value,
+              caption: els.postCaption.value,
+              featured: els.postFeatured.checked,
+              pick: els.postPick.checked,
+              essayFeature: els.postEssayFeature.checked,
+              html: els.postHtml.value
+            }));
+            els.draftStatus.textContent = `Draft saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+          } catch {}
+        }, 400);
+      }
+
+      function restoreDraftIfPresent() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return false;
+          const d = JSON.parse(raw);
+          if (!d || (!d.title && !d.html)) return false;
+          els.postTitle.value = d.title || "";
+          els.postSlug.value = d.slug || "";
+          state.slugManuallyEdited = Boolean(d.slug);
+          if (d.category) els.postCategory.value = d.category;
+          els.postDeck.value = d.deck || "";
+          els.postTags.value = d.tags || "";
+          els.postAuthor.value = d.author || "Meridian Editorial Desk";
+          els.postAuthorRole.value = d.authorRole || "Contributing Writer";
+          els.postDate.value = d.date || todayIso();
+          els.postReadTime.value = d.readTime || "";
+          els.existingCoverSelect.value = d.existingCover || "";
+          els.postImageUrl.value = d.imageUrl || "";
+          els.postImageAlt.value = d.imageAlt || "";
+          els.postCaption.value = d.caption || "";
+          els.postFeatured.checked = Boolean(d.featured);
+          els.postPick.checked = Boolean(d.pick);
+          els.postEssayFeature.checked = Boolean(d.essayFeature);
+          els.postHtml.value = d.html || "";
+          els.draftStatus.textContent = "Restored local draft";
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function resetEditorForNewPost(clearDraft = false) {
+        state.editingOriginalId = null;
+        state.editingSha = null;
+        state.slugManuallyEdited = false;
+        state.pendingCoverFile = null;
+        els.editorModeTitle.textContent = "New HTML Article";
+        els.postTitle.value = "";
+        els.postSlug.value = "";
+        els.postCategory.value = "Sports";
+        els.postDeck.value = "";
+        els.postTags.value = "";
+        els.postAuthor.value = "Meridian Editorial Desk";
+        els.postAuthorRole.value = "Contributing Writer";
+        els.postDate.value = todayIso();
+        els.postReadTime.value = "";
+        els.existingCoverSelect.value = "";
+        els.postImageUrl.value = "";
+        els.postImageAlt.value = "";
+        els.postCaption.value = "";
+        els.postFeatured.checked = false;
+        els.postPick.checked = false;
+        els.postEssayFeature.checked = false;
+        els.postHtml.value = `<p class="lead"></p>\n\n<h2></h2>\n<p></p>`;
+        els.deletePostBtn.style.display = "none";
+        els.postSlug.disabled = false;
+        els.regenSlugBtn.disabled = false;
+        if (clearDraft) {
+          try { localStorage.removeItem(DRAFT_KEY); } catch {}
+          els.draftStatus.textContent = "Started blank post";
+        }
+        updateConnectionUI();
+        updatePreview();
+      }
+
+      async function loadPosts() {
+        els.postsGrid.innerHTML = `<p style="color:var(--ink-muted);">Loading posts...</p>`;
+        let loaded = [];
+
+        // Fast manifest load first (works even offline / before connecting GitHub)
+        try {
+          const res = await fetch(`../data/posts-manifest.json?t=${Date.now()}`);
+          if (res.ok) loaded = await res.json();
+        } catch {}
+
+        // If connected to GitHub, verify live list from posts/ folder so brand-new commits appear immediately
+        if (isConnected()) {
+          try {
+            const files = await ghRequest(`/contents/posts?ref=${encodeURIComponent(state.cfg.branch)}`);
+            const htmlFiles = (files || []).filter((f) => f.type === "file" && f.name.endsWith(".html") && !f.name.startsWith("_"));
+            const manifestMap = new Map(loaded.map((p) => [p.id, p]));
+            const merged = [];
+            for (const file of htmlFiles) {
+              const id = file.name.replace(/\.html$/i, "");
+              if (manifestMap.has(id)) {
+                merged.push({ ...manifestMap.get(id), sha: file.sha, postFile: file.path });
+              } else {
+                // Newly committed post not yet in manifest — fetch metadata live
+                try {
+                  const detail = await ghRequest(`/contents/${encodeURIComponent(file.path).replace(/%2F/g, "/")}?ref=${encodeURIComponent(state.cfg.branch)}`);
+                  const parsed = parsePostContent(base64ToUtf8(detail.content), id);
+                  merged.push({
+                    ...parsed.meta,
+                    sha: detail.sha,
+                    postFile: file.path,
+                    url: `${SITE_URL}articles/${parsed.meta.id}/`
+                  });
+                } catch {}
+              }
+            }
+            loaded = merged;
+          } catch (err) {
+            if (err.status === 401 || err.status === 403) {
+              showBanner(`GitHub connection error: <strong>${escapeHtml(err.message)}</strong>. Click <em>Connect GitHub</em> to check your token.`, "error");
+            }
+          }
+        }
+
+        loaded.sort((a, b) => new Date(`${b.isoDate || b.date}T00:00:00Z`) - new Date(`${a.isoDate || a.date}T00:00:00Z`));
+        state.posts = loaded;
+        populateCategoryFilter();
+        renderPostsList();
+      }
+
+      function populateCategoryFilter() {
+        const current = els.postsCategoryFilter.value;
+        const cats = [...new Set(state.posts.map((p) => p.category).filter(Boolean))].sort();
+        els.postsCategoryFilter.innerHTML = `<option value="All">All Categories</option>` + cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        if ([...els.postsCategoryFilter.options].some((o) => o.value === current)) {
+          els.postsCategoryFilter.value = current;
+        }
+      }
+
+      function renderPostsList() {
+        const q = els.postsSearch.value.trim().toLowerCase();
+        const cat = els.postsCategoryFilter.value;
+        const filtered = state.posts.filter((p) => {
+          if (cat !== "All" && p.category !== cat) return false;
+          if (!q) return true;
+          return [p.title, p.deck, p.author, p.category, ...(p.tags || [])].join(" ").toLowerCase().includes(q);
+        });
+        els.postCountBadge.textContent = `(${filtered.length})`;
+        if (!filtered.length) {
+          els.postsGrid.innerHTML = `<p style="color:var(--ink-muted);">No matching posts found.</p>`;
+          return;
+        }
+        els.postsGrid.innerHTML = filtered.map((p) => `
+          <article class="post-card">
+            <div class="post-card-top">
+              <span class="kicker">${escapeHtml(p.category || "Essays")}</span>
+              <div class="badges">
+                ${p.featured ? `<span class="badge badge-featured">Featured</span>` : ""}
+                ${p.pick ? `<span class="badge badge-pick">Pick</span>` : ""}
+                ${p.essayFeature ? `<span class="badge">Essay</span>` : ""}
+              </div>
+            </div>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p class="post-card-deck">${escapeHtml(p.deck || "")}</p>
+            <div class="post-card-meta">${escapeHtml(p.author || "")} &middot; ${escapeHtml(p.date || "")} &middot; ${escapeHtml(p.readTime || "")}</div>
+            <div class="post-card-actions">
+              <button class="btn btn-sm" type="button" data-edit-id="${escapeHtml(p.id)}">Edit</button>
+              <a class="btn btn-sm" href="${escapeHtml(p.url || `${SITE_URL}articles/${p.id}/`)}" target="_blank" rel="noopener">View &nearr;</a>
+              <button class="btn btn-danger btn-sm" type="button" data-delete-id="${escapeHtml(p.id)}" style="margin-left:auto;">Delete</button>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      async function openPostForEdit(id) {
+        const post = state.posts.find((p) => p.id === id);
+        if (!post) return;
+        const postPath = post.postFile || `posts/${id}.html`;
+        let raw = "";
+        let sha = post.sha || null;
+
+        try {
+          if (isConnected()) {
+            const detail = await ghRequest(`/contents/${encodeURIComponent(postPath).replace(/%2F/g, "/")}?ref=${encodeURIComponent(state.cfg.branch)}`);
+            raw = base64ToUtf8(detail.content);
+            sha = detail.sha;
+          } else {
+            const res = await fetch(`../${postPath}?t=${Date.now()}`);
+            if (!res.ok) throw new Error("Could not load post file.");
+            raw = await res.text();
+          }
+        } catch (err) {
+          showToast(`Failed to load post: ${err.message}`);
+          return;
+        }
+
+        const { meta, bodyHtml } = parsePostContent(raw, id);
+        state.editingOriginalId = meta.id;
+        state.editingSha = sha;
+        state.slugManuallyEdited = true;
+        state.pendingCoverFile = null;
+
+        els.editorModeTitle.textContent = `Editing: ${meta.id}`;
+        els.postTitle.value = meta.title || "";
+        els.postSlug.value = meta.id;
+        els.postSlug.disabled = true;
+        els.regenSlugBtn.disabled = true;
+        if (![...els.postCategory.options].some((o) => o.value === meta.category) && meta.category) {
+          els.postCategory.add(new Option(meta.category, meta.category));
+        }
+        els.postCategory.value = meta.category || "Essays";
+        els.postDeck.value = meta.deck || "";
+        els.postTags.value = Array.isArray(meta.tags) ? meta.tags.join(", ") : "";
+        els.postAuthor.value = meta.author || "Meridian Editorial Desk";
+        els.postAuthorRole.value = meta.authorRole || "Contributing Writer";
+        els.postDate.value = meta.isoDate || todayIso();
+        els.postReadTime.value = meta.readTime || "";
+
+        if (meta.art && BUILTIN_ART_LABELS[meta.art]) {
+          els.existingCoverSelect.value = `art:${meta.art}`;
+          els.postImageUrl.value = "";
+        } else if (meta.image) {
+          const matchOpt = [...els.existingCoverSelect.options].find((o) => o.value === `img:${meta.image}`);
+          if (matchOpt) {
+            els.existingCoverSelect.value = matchOpt.value;
+            els.postImageUrl.value = "";
+          } else {
+            els.existingCoverSelect.value = "";
+            els.postImageUrl.value = meta.image;
+          }
+        } else {
+          els.existingCoverSelect.value = "";
+          els.postImageUrl.value = "";
+        }
+
+        els.postImageAlt.value = meta.imageAlt || "";
+        els.postCaption.value = meta.caption || "";
+        els.postFeatured.checked = Boolean(meta.featured);
+        els.postPick.checked = Boolean(meta.pick);
+        els.postEssayFeature.checked = Boolean(meta.essayFeature);
+        els.postHtml.value = bodyHtml;
+        els.deletePostBtn.style.display = "block";
+        els.draftStatus.textContent = isConnected() ? "Loaded from GitHub" : "Loaded locally (connect GitHub to save)";
+
+        updateConnectionUI();
+        switchTab("editor");
+      }
+
+      // Compress image in-browser so mobile uploads are fast & lightweight
+      function compressImageFile(file, maxWidth = 1400, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Could not read image file"));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Unsupported image format"));
+            img.onload = () => {
+              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+              const w = Math.round(img.width * scale);
+              const h = Math.round(img.height * scale);
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              resolve({ dataUrl, base64: dataUrl.split(",")[1] });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadBinaryToRepo(repoPath, base64Content, commitMsg) {
+        let sha;
+        try {
+          const existing = await ghRequest(`/contents/${encodeURIComponent(repoPath).replace(/%2F/g, "/")}?ref=${encodeURIComponent(state.cfg.branch)}`);
+          sha = existing.sha;
+        } catch (err) {
+          if (err.status !== 404) throw err;
+        }
+        await ghRequest(`/contents/${encodeURIComponent(repoPath).replace(/%2F/g, "/")}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: commitMsg,
+            content: base64Content,
+            branch: state.cfg.branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+      }
+
+      function insertAroundSelection(before, after = "", placeholder = "") {
+        const ta = els.postHtml;
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const selected = ta.value.slice(start, end) || placeholder;
+        const insertion = before + selected + after;
+        ta.value = ta.value.slice(0, start) + insertion + ta.value.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start + before.length, start + before.length + selected.length);
+        scheduleDraftSave();
+      }
+
+      async function publishPost() {
+        if (!isConnected()) {
+          openSettings();
+          showToast("Connect GitHub first (takes 1 minute)");
+          return;
+        }
+        const title = els.postTitle.value.trim();
+        const slug = slugify(els.postSlug.value || title);
+        const html = els.postHtml.value.trim();
+        if (!title) { showToast("Please enter an article headline"); els.postTitle.focus(); return; }
+        if (!slug) { showToast("Please enter a valid URL slug"); els.postSlug.focus(); return; }
+        if (!html) { showToast("Please write some HTML content first"); els.postHtml.focus(); return; }
+
+        els.publishBtn.disabled = true;
+        try {
+          const meta = buildMetaObject();
+          meta.id = slug;
+
+          // Upload cover photo if user picked one from device
+          if (state.pendingCoverFile) {
+            els.publishBtn.textContent = "Uploading image...";
+            const imgPath = `images/${slug}-cover-${Date.now().toString(36)}.jpg`;
+            await uploadBinaryToRepo(imgPath, state.pendingCoverFile.base64, `Upload cover image for ${slug}`);
+            delete meta.art;
+            meta.image = `./${imgPath}`;
+            state.pendingCoverFile = null;
+            els.existingCoverSelect.value = "";
+            els.postImageUrl.value = `./${imgPath}`;
+          }
+
+          els.publishBtn.textContent = "Publishing post...";
+          const postPath = `posts/${slug}.html`;
+          let sha = state.editingOriginalId === slug ? state.editingSha : null;
+          if (!sha) {
+            try {
+              const existing = await ghRequest(`/contents/${encodeURIComponent(postPath).replace(/%2F/g, "/")}?ref=${encodeURIComponent(state.cfg.branch)}`);
+              sha = existing.sha;
+            } catch (err) {
+              if (err.status !== 404) throw err;
+            }
+          }
+
+          const content = buildPostFileContent(meta);
+          const result = await ghRequest(`/contents/${encodeURIComponent(postPath).replace(/%2F/g, "/")}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: `${state.editingOriginalId ? "Update" : "Publish"} post: ${title}`,
+              content: utf8ToBase64(content),
+              branch: state.cfg.branch,
+              ...(sha ? { sha } : {})
+            })
+          });
+
+          state.editingOriginalId = slug;
+          state.editingSha = result.content.sha;
+          els.editorModeTitle.textContent = `Editing: ${slug}`;
+          els.postSlug.disabled = true;
+          els.regenSlugBtn.disabled = true;
+          els.deletePostBtn.style.display = "block";
+          try { localStorage.removeItem(DRAFT_KEY); } catch {}
+
+          const liveUrl = `${SITE_URL}articles/${slug}/`;
+          const actionsUrl = `https://github.com/${state.cfg.owner}/${state.cfg.repo}/actions`;
+          showBanner(
+            `<div><strong>Published "${escapeHtml(title)}"!</strong> GitHub Actions is now generating the page with breadcrumbs, JSON-LD, and sitemap (~1 minute). ` +
+            `<a href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener">Open article &nearr;</a> &middot; ` +
+            `<a href="${escapeHtml(actionsUrl)}" target="_blank" rel="noopener">Build status &nearr;</a></div>` +
+            `<button class="btn btn-sm" type="button" onclick="this.parentElement.style.display='none'">Dismiss</button>`,
+            "success"
+          );
+          showToast("Post published to GitHub!");
+          await loadPosts();
+        } catch (err) {
+          showBanner(`<div><strong>Publish failed:</strong> ${escapeHtml(err.message)}</div><button class="btn btn-sm" type="button" onclick="this.parentElement.style.display='none'">Dismiss</button>`, "error");
+          showToast("Publish failed — see banner above");
+        } finally {
+          els.publishBtn.disabled = false;
+          updateConnectionUI();
+          updatePreview();
+        }
+      }
+
+      function requestDeletePost(id) {
+        const post = state.posts.find((p) => p.id === id) || { id, title: id, postFile: `posts/${id}.html` };
+        state.deleteTarget = post;
+        els.deleteModalText.innerHTML = `Are you sure you want to permanently delete <strong>${escapeHtml(post.title)}</strong> (<code>${escapeHtml(post.postFile || `posts/${id}.html`)}</code>) from your GitHub repo?`;
+        els.deleteModal.classList.add("is-open");
+      }
+
+      async function confirmDelete() {
+        const target = state.deleteTarget;
+        if (!target) return;
+        if (!isConnected()) {
+          els.deleteModal.classList.remove("is-open");
+          openSettings();
+          showToast("Connect GitHub to delete posts");
+          return;
+        }
+        els.confirmDeleteBtn.disabled = true;
+        try {
+          const postPath = target.postFile || `posts/${target.id}.html`;
+          const detail = await ghRequest(`/contents/${encodeURIComponent(postPath).replace(/%2F/g, "/")}?ref=${encodeURIComponent(state.cfg.branch)}`);
+          await ghRequest(`/contents/${encodeURIComponent(postPath).replace(/%2F/g, "/")}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: `Delete post: ${target.title}`,
+              sha: detail.sha,
+              branch: state.cfg.branch
+            })
+          });
+          els.deleteModal.classList.remove("is-open");
+          showToast("Post deleted — site will rebuild shortly");
+          showBanner(`<div>Deleted <strong>${escapeHtml(target.title)}</strong>. GitHub Actions will remove the page and update <code>sitemap.xml</code> in ~1 minute.</div>`, "success");
+          if (state.editingOriginalId === target.id) {
+            resetEditorForNewPost(false);
+            switchTab("posts");
+          }
+          await loadPosts();
+        } catch (err) {
+          showToast(`Delete failed: ${err.message}`);
+        } finally {
+          els.confirmDeleteBtn.disabled = false;
+        }
+      }
+
+      function openSettings() {
+        els.cfgToken.value = state.cfg.token || "";
+        els.cfgOwner.value = state.cfg.owner || "DLNEWS-sketch";
+        els.cfgRepo.value = state.cfg.repo || "meridian-magazine";
+        els.cfgBranch.value = state.cfg.branch || "main";
+        els.cfgPersist.checked = Boolean(state.cfg.persist);
+        els.settingsStatus.textContent = "";
+        els.settingsModal.classList.add("is-open");
+      }
+
+      // Wire events
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          els.editorPanes.className = `editor-panes mode-${btn.dataset.mode}`;
+          updatePreview();
+        });
+      });
+
+      document.querySelectorAll("[data-insert]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const map = {
+            lead: ['<p class="lead">', '</p>', 'Your opening paragraph...'],
+            p: ['<p>', '</p>', 'Paragraph text...'],
+            h2: ['<h2>', '</h2>', 'Section Heading'],
+            h3: ['<h3>', '</h3>', 'Subheading'],
+            strong: ['<strong>', '</strong>', 'bold text'],
+            em: ['<em>', '</em>', 'italic text'],
+            link: ['<a href="https://example.com" target="_blank" rel="noopener">', '</a>', 'link text'],
+            quote: ['<blockquote>', '</blockquote>', 'A memorable pull quote...'],
+            ul: ['<ul>\n  <li>', '</li>\n  <li>Second item</li>\n</ul>', 'First item'],
+            ol: ['<ol>\n  <li>', '</li>\n  <li>Second step</li>\n</ol>', 'First step'],
+            callout: ['<div class="callout">\n  <strong>Key takeaway:</strong> ', '\n</div>', 'Important note here...'],
+            table: ['<table>\n  <thead><tr><th>Column 1</th><th>Column 2</th></tr></thead>\n  <tbody>\n    <tr><td>', '</td><td>Value</td></tr>\n  </tbody>\n</table>', 'Item'],
+            hr: ['\n<hr />\n', '', '']
+          };
+          const spec = map[btn.dataset.insert];
+          if (spec) insertAroundSelection(spec[0], spec[1], spec[2]);
+        });
+      });
+
+      els.inlineImageBtn.addEventListener("click", () => {
+        if (!isConnected()) {
+          const url = prompt("Enter image URL (or connect GitHub first to upload from your device):");
+          if (url) {
+            const alt = prompt("Short image description (for Google SEO alt text):") || "";
+            insertAroundSelection(`\n<figure>\n  <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" />\n  <figcaption>`, `</figcaption>\n</figure>\n`, alt);
+          }
+          return;
+        }
+        els.inlineImageInput.click();
+      });
+
+      els.inlineImageInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          showToast("Compressing & uploading image...");
+          const { base64 } = await compressImageFile(file, 1280, 0.82);
+          const slug = slugify(els.postSlug.value || els.postTitle.value || "post");
+          const imgPath = `images/${slug}-inline-${Date.now().toString(36)}.jpg`;
+          await uploadBinaryToRepo(imgPath, base64, `Upload inline image for ${slug}`);
+          const alt = prompt("Short description of the image (for Google SEO):") || "";
+          insertAroundSelection(`\n<figure>\n  <img src="./${imgPath}" alt="${escapeHtml(alt)}" loading="lazy" />\n  <figcaption>`, `</figcaption>\n</figure>\n`, alt);
+          showToast("Image uploaded & inserted!");
+        } catch (err) {
+          showToast(`Image upload failed: ${err.message}`);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      els.uploadCoverBtn.addEventListener("click", () => els.coverFileInput.click());
+      els.coverFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          showToast("Preparing cover photo...");
+          const { dataUrl, base64 } = await compressImageFile(file, 1400, 0.82);
+          state.pendingCoverFile = { base64, name: file.name, previewUrl: dataUrl };
+          els.existingCoverSelect.value = "";
+          els.postImageUrl.value = "";
+          updatePreview();
+          showToast("Cover photo ready — will upload on Publish");
+        } catch (err) {
+          showToast(`Could not load photo: ${err.message}`);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      els.existingCoverSelect.addEventListener("change", () => {
+        if (els.existingCoverSelect.value) {
+          state.pendingCoverFile = null;
+          els.postImageUrl.value = "";
+        }
+        scheduleDraftSave();
+      });
+
+      els.postImageUrl.addEventListener("input", () => {
+        if (els.postImageUrl.value.trim()) {
+          state.pendingCoverFile = null;
+          els.existingCoverSelect.value = "";
+        }
+        scheduleDraftSave();
+      });
+
+      els.postTitle.addEventListener("input", () => {
+        if (!state.slugManuallyEdited && !state.editingOriginalId) {
+          els.postSlug.value = slugify(els.postTitle.value);
+        }
+        scheduleDraftSave();
+      });
+      els.postSlug.addEventListener("input", () => { state.slugManuallyEdited = true; scheduleDraftSave(); });
+      els.regenSlugBtn.addEventListener("click", () => {
+        state.slugManuallyEdited = false;
+        els.postSlug.value = slugify(els.postTitle.value);
+        scheduleDraftSave();
+      });
+
+      [els.postHtml, els.postCategory, els.postDeck, els.postTags, els.postAuthor, els.postAuthorRole, els.postDate, els.postReadTime, els.postImageAlt, els.postCaption, els.postFeatured, els.postPick, els.postEssayFeature].forEach((el) => {
+        el.addEventListener("input", scheduleDraftSave);
+        el.addEventListener("change", scheduleDraftSave);
+      });
+
+      els.clearEditorBtn.addEventListener("click", () => {
+        if (confirm("Clear the editor and start a blank new post?")) resetEditorForNewPost(true);
+      });
+      els.newPostTopBtn.addEventListener("click", () => {
+        resetEditorForNewPost(false);
+        switchTab("editor");
+        els.postTitle.focus();
+      });
+
+      els.publishBtn.addEventListener("click", publishPost);
+      els.deletePostBtn.addEventListener("click", () => {
+        if (state.editingOriginalId) requestDeletePost(state.editingOriginalId);
+      });
+
+      els.downloadHtmlBtn.addEventListener("click", () => {
+        const meta = buildMetaObject();
+        if (!meta.id) { showToast("Enter a headline first"); return; }
+        const blob = new Blob([buildPostFileContent(meta)], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${meta.id}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast(`Downloaded ${meta.id}.html`);
+      });
+
+      els.copyHtmlBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildPostFileContent());
+          showToast("Copied HTML post file to clipboard!");
+        } catch {
+          showToast("Copy failed — use Download .html instead");
+        }
+      });
+
+      els.postsSearch.addEventListener("input", renderPostsList);
+      els.postsCategoryFilter.addEventListener("change", renderPostsList);
+      els.refreshPostsBtn.addEventListener("click", loadPosts);
+
+      els.postsGrid.addEventListener("click", (e) => {
+        const editBtn = e.target.closest("[data-edit-id]");
+        if (editBtn) { openPostForEdit(editBtn.dataset.editId); return; }
+        const delBtn = e.target.closest("[data-delete-id]");
+        if (delBtn) { requestDeletePost(delBtn.dataset.deleteId); }
+      });
+
+      els.connectBtn.addEventListener("click", openSettings);
+      els.bannerConnectBtn.addEventListener("click", openSettings);
+      els.closeSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("is-open"));
+      els.cancelSettingsBtn.addEventListener("click", () => els.settingsModal.classList.remove("is-open"));
+
+      els.saveSettingsBtn.addEventListener("click", async () => {
+        const nextCfg = {
+          owner: els.cfgOwner.value.trim(),
+          repo: els.cfgRepo.value.trim(),
+          branch: els.cfgBranch.value.trim() || "main",
+          token: els.cfgToken.value.trim(),
+          persist: els.cfgPersist.checked
+        };
+        if (!nextCfg.token) {
+          els.settingsStatus.textContent = "Please paste a GitHub Personal Access Token.";
+          return;
+        }
+        els.saveSettingsBtn.disabled = true;
+        els.settingsStatus.textContent = "Testing connection...";
+        const prev = state.cfg;
+        state.cfg = nextCfg;
+        try {
+          const info = await ghRequest("");
+          const canPush = info.permissions ? info.permissions.push : true;
+          saveConfig(nextCfg);
+          els.settingsModal.classList.remove("is-open");
+          hideBanner();
+          showToast(canPush ? `Connected to ${info.full_name}!` : "Connected (read-only token — enable Contents write)");
+          await loadPosts();
+        } catch (err) {
+          state.cfg = prev;
+          els.settingsStatus.textContent = `Connection failed: ${err.message}`;
+        } finally {
+          els.saveSettingsBtn.disabled = false;
+        }
+      });
+
+      els.disconnectBtn.addEventListener("click", () => {
+        saveConfig({ owner: "DLNEWS-sketch", repo: "meridian-magazine", branch: "main", token: "", persist: true });
+        els.cfgToken.value = "";
+        els.settingsModal.classList.remove("is-open");
+        showToast("Disconnected GitHub token");
+      });
+
+      els.closeDeleteBtn.addEventListener("click", () => els.deleteModal.classList.remove("is-open"));
+      els.cancelDeleteBtn.addEventListener("click", () => els.deleteModal.classList.remove("is-open"));
+      els.confirmDeleteBtn.addEventListener("click", confirmDelete);
+
+      // Boot
+      els.postDate.value = todayIso();
+      updateConnectionUI();
+      if (!restoreDraftIfPresent()) {
+        els.postHtml.value = `<p class="lead"></p>\n\n<h2></h2>\n<p></p>`;
+      }
+      updatePreview();
+      loadPosts();
+    })();
+  </script>
+</body>
+</html>

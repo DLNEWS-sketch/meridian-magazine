@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /meridian-magazine/admin/
 
 Sitemap: https://dlnews-sketch.github.io/meridian-magazine/sitemap.xml

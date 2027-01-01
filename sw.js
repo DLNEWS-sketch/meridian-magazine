@@ -1,4 +1,4 @@
-const CACHE_NAME = "meridian-magazine-v4";
+const CACHE_NAME = "meridian-magazine-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -42,8 +42,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept sitemap.xml or robots.txt
-  if (url.pathname.endsWith("/sitemap.xml") || url.pathname.endsWith("/robots.txt")) {
+  // Never intercept sitemap, robots, admin studio, raw post files, or live manifest data
+  if (
+    url.pathname.endsWith("/sitemap.xml") ||
+    url.pathname.endsWith("/robots.txt") ||
+    url.pathname.includes("/admin/") ||
+    url.pathname.includes("/posts/") ||
+    url.pathname.includes("/data/")
+  ) {
     return;
   }
 
