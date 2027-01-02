@@ -1,4 +1,5 @@
 const CACHE_NAME = "meridian-magazine-v6";
+const CACHE_PREFIX = "meridian-magazine-";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -29,7 +30,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     )

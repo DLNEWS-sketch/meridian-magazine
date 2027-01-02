@@ -6,6 +6,7 @@ A clean, modern editorial magazine website built with standalone HTML, CSS, and 
 - Responsive editorial front page with a lead cover story, Editors' Picks, and story grid
 - Sticky category filtering (`All`, `Sports`, `Design`, `Culture`, `Technology`, `Science`, `Travel`, `Essays`)
 - Built-in **Meridian Studio** HTML post editor at `/admin/` (works like Blogger — write raw HTML, live preview, Google Search breadcrumb preview, device photo uploads, and one-click publishing to GitHub)
+- Installable **Meridian Studio PWA** with an offline editor shell and locally saved drafts; publishing and analytics still need a network connection
 - Standalone HTML articles in `posts/<slug>.html` compiled automatically into static SEO pages at `articles/<slug>/index.html`
 - Visible breadcrumbs (`Home › Category › Title`) and Google JSON-LD `BreadcrumbList` + `Article` structured data on every article
 - Automatic `sitemap.xml` updates with `<lastmod>` dates, Open Graph and Twitter previews, and internal related-article links
