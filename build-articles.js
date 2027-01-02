@@ -720,6 +720,25 @@ ${safeJsonForScript(articleSchema)}
     }
     .author-name { margin: 0 0 4px; font-weight: 700; font-size: 0.95rem; }
     .author-text { margin: 0; font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.5; }
+    .article-comments {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--sans);
+    }
+    .article-comments h2 {
+      margin: 0 0 14px;
+      font-family: var(--serif);
+      font-size: 1.45rem;
+    }
+    .article-comments-note {
+      margin: 0 0 12px;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+    }
+    .utterances {
+      max-width: 100%;
+    }
     .related {
       margin-top: 48px;
       padding-top: 28px;
@@ -900,6 +919,18 @@ ${safeJsonForScript(articleSchema)}
           <p class="author-name">${author}</p>
           <p class="author-text">${escapeHtml(article.authorBio || `${article.authorRole} at ${SITE_NAME}, writing about the intersection of everyday spaces, craft, and contemporary life.`)}</p>
         </div>
+      </section>
+      <section class="article-comments" aria-labelledby="article-comments-title">
+        <h2 id="article-comments-title">Comments</h2>
+        <p class="article-comments-note">Sign in with GitHub to join the conversation. Your GitHub username is displayed with your comment.</p>
+        <script src="https://utteranc.es/client.js"
+          repo="DLNEWS-sketch/meridian-magazine"
+          issue-term="pathname"
+          label="article-comment"
+          theme="preferred-color-scheme"
+          crossorigin="anonymous"
+          async>
+        </script>
       </section>
     </article>
 
