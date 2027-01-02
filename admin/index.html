@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Meridian Studio — Post Editor</title>
+  <meta name="theme-color" content="#fafaf7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Meridian Studio" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
   <style>
     :root {
       color-scheme: light;
@@ -771,6 +777,7 @@
       </nav>
 
       <div class="header-actions">
+        <button id="installStudioBtn" class="btn btn-sm" type="button" style="display:none;">Install Studio</button>
         <button id="connectBtn" class="status-chip" type="button" title="Configure GitHub connection">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="connectLabel">Connect GitHub</span>
@@ -2533,6 +2540,38 @@ MERIDIAN-META--&gt;
       els.closeDeleteBtn.addEventListener("click", () => els.deleteModal.classList.remove("is-open"));
       els.cancelDeleteBtn.addEventListener("click", () => els.deleteModal.classList.remove("is-open"));
       els.confirmDeleteBtn.addEventListener("click", confirmDelete);
+
+      const installStudioBtn = document.getElementById("installStudioBtn");
+      let deferredInstallPrompt = null;
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installStudioBtn.style.display = "inline-flex";
+      });
+
+      installStudioBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installStudioBtn.style.display = "none";
+        if (outcome === "accepted") showToast("Installing Meridian Studio…");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installStudioBtn.style.display = "none";
+        showToast("Meridian Studio installed");
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((error) => {
+            console.error("Meridian Studio service worker registration failed.", error);
+          });
+        });
+      }
 
       // Boot
       els.postDate.value = todayIso();
